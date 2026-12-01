@@ -65,6 +65,15 @@ for (const p of pkgs) {
   }
   writeFileSync(p.pj, JSON.stringify(p.json, null, 2) + '\n');
 
+  // MCP Registry manifest: server version and npm package version must track the CLI release.
+  const sj = join(p.dir, 'server.json');
+  if (existsSync(sj)) {
+    const s = JSON.parse(readFileSync(sj, 'utf8'));
+    s.version = p.json.version;
+    for (const pkg of s.packages ?? []) if (pkg.identifier === p.json.name) pkg.version = p.json.version;
+    writeFileSync(sj, JSON.stringify(s, null, 2) + '\n');
+  }
+
   const vt = join(p.dir, 'src', 'version.ts');
   if (existsSync(vt)) {
     writeFileSync(vt, readFileSync(vt, 'utf8').replace(/VERSION = '[^']*'/, `VERSION = '${p.json.version}'`));

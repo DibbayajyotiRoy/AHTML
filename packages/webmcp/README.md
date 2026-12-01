@@ -1,5 +1,7 @@
 # @ahtmljs/webmcp
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=webmcp) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 Register AHTML page actions as [WebMCP](https://github.com/WICG/webmcp) browser tools — the bridge between AHTML's structured action contracts and the W3C WebML CG WebMCP API.
 
 ## What is WebMCP?

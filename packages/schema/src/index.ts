@@ -143,6 +143,9 @@ export { semanticDiff, summarizeChanges, describeChange, type SemanticChange, ty
 export { toA2AAgentCard, type A2AAgentCard, type A2AAgentCardOptions, type A2ASkill, type A2AInterface } from './emit/a2a.js';
 export { createA2AHandler, type A2AHandlerOptions } from './http/a2a.js';
 
+// Native MCP server (Streamable HTTP, 2026-07-28 + 2025-x handshake) for any snapshot (additive).
+export { createMcpHandler, type McpHandlerOptions, type McpExtraTool } from './http/mcp.js';
+
 // Anonymous usage analytics (PostHog). See README "Usage analytics".
 export {
   track,

@@ -107,6 +107,45 @@ fixtures.mixed_entities = snapshot('https://app.example.com/board', 'task_list')
   )
   .build();
 
+// 6. Policy content signals (RSL / Content Signals) — compact carries them on
+//    one `content_signals:` line; a partial set emits only the keys present.
+fixtures.policy_content_signals = snapshot('https://docs.example.com/guide', 'document')
+  .fetchedAt(AT)
+  .policy({
+    agents_welcome: true,
+    license: 'CC-BY-4.0',
+    content_signals: { search: 'allowed', ai_input: 'allowed', ai_train: 'denied' },
+  })
+  .add({ id: 'document:guide', type: 'document', title: 'Guide' })
+  .action({ id: 'search', label: 'Search docs', category: 'search', method: 'GET', execute_url: '/api/search' })
+  .build();
+
+// 7. Every reversibility shape. Pre-existing one-line forms are unchanged;
+//    policy-only and irreversible-with-policy use the own-line `reversible_policy:`.
+fixtures.reversibility_forms = snapshot('https://shop.example.com/cart', 'checkout')
+  .fetchedAt(AT)
+  .action({ id: 'bare_yes', reversible: { reversible: true } })
+  .action({ id: 'window_only', reversible: { reversible: true, window: 'P14D' } })
+  .action({ id: 'window_and_policy', reversible: { reversible: true, window: 'P30D', policy: 'full_refund' } })
+  .action({ id: 'policy_only', reversible: { reversible: true, policy: 'store_credit' } })
+  .action({ id: 'final_sale', reversible: { reversible: false, policy: 'final_sale' } })
+  .action({ id: 'irreversible', reversible: { reversible: false } })
+  .build();
+
+// 8. Read-only data extracted from a non-AHTML surface by the universal reader:
+//    `provenance.source` + `provenance.via` must survive both serializations.
+fixtures.extracted_universal = snapshot('https://shop.example.com/p/blue-runner', 'product_detail')
+  .fetchedAt(AT)
+  .provenance({ source: 'extracted', via: 'ucp' })
+  .add({
+    id: 'product:blue-runner',
+    type: 'product',
+    name: 'Blue Runner',
+    price: { amount: 120, currency: 'USD' },
+    attributes: { ucp_product_id: 'blue-runner' },
+  })
+  .build();
+
 const manifest = [];
 for (const [name, snap] of Object.entries(fixtures)) {
   const compact = toCompact(snap);

@@ -4,6 +4,7 @@
   "description": "AHTML auditor CLI — npx @ahtmljs/cli doctor <url> walks the AHTML discovery chain (.well-known + /ahtml + /llms.txt + /ahtml/mcp.json + /ahtml/openapi.json) on a live site and reports what's well-formed, what's missing, and what AI clients can already consume.",
   "type": "module",
   "main": "./dist/cli.js",
+  "mcpName": "io.github.DibbayajyotiRoy/ahtml",
   "bin": {
     "ahtml": "./dist/cli.js"
   },
@@ -24,7 +25,7 @@
     "url": "git+https://github.com/DibbayajyotiRoy/AHTML.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/DibbayajyotiRoy/AHTML#readme",
+  "homepage": "https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=package&utm_campaign=cli",
   "bugs": {
     "url": "https://github.com/DibbayajyotiRoy/AHTML/issues",
     "email": "rdibbayajyoti@gmail.com"

@@ -1,5 +1,7 @@
 # @ahtmljs/next
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=next) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 Drop into any Next.js app, get MCP + OpenAPI + JSON-LD + llms.txt + signed snapshots from one config.
 
 [![npm version](https://img.shields.io/npm/v/@ahtmljs/next.svg)](https://www.npmjs.com/package/@ahtmljs/next)
@@ -8,7 +10,7 @@ Drop into any Next.js app, get MCP + OpenAPI + JSON-LD + llms.txt + signed snaps
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6ba539.svg)](https://spec.openapis.org/oas/v3.1.0)
 [![provenance](https://img.shields.io/badge/npm-provenance-26a98b.svg)](https://docs.npmjs.com/generating-provenance-statements)
 
-The Next.js App Router plugin for **[AHTML](https://github.com/DibbayajyotiRoy/AHTML)** — agent-readable HTML for the AI agent web. One config emits an MCP server, an OpenAPI 3.1 spec, JSON-LD, llms.txt, a discovery manifest, and (v0.8) detached-JWS signed snapshots. Browsers still see the same HTML they always have.
+The Next.js App Router plugin for **[AHTML](https://github.com/DibbayajyotiRoy/AHTML)** — agent-readable HTML for the AI agent web. One config emits an MCP tool catalog (`/ahtml/mcp.json`; mount `createMcpServerRoute` from `@ahtmljs/next/mcp` to also serve a live MCP endpoint at `/ahtml/mcp-server`), an OpenAPI 3.1 spec, JSON-LD, llms.txt, a discovery manifest, and (v0.8) detached-JWS signed snapshots. Browsers still see the same HTML they always have.
 
 ```bash
 npm install @ahtmljs/next @ahtmljs/schema

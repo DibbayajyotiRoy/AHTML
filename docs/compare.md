@@ -44,8 +44,8 @@ framework. The 2026 spec roadmap adds `.well-known` server metadata
 
 | | MCP | AHTML |
 |---|---|---|
-| Scope | Tool-calling protocol | Per-page semantic contract that *emits* MCP |
-| Deployment | Separate MCP server process | Your existing website *is* the MCP server |
+| Scope | Tool-calling protocol | Per-page semantic contract that *serves* MCP (and emits a static catalog) |
+| Deployment | Separate MCP server process | Your existing website serves MCP at `/ahtml/mcp-server` (same process, same deploy) |
 | Data access | Parallel to your app | Same routes, same database |
 | Auth | Parallel to your app | Your existing OAuth2 / OIDC |
 | What you write | Tool definitions + handlers | Snapshot builders against your existing data |

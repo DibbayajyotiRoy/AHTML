@@ -43,14 +43,29 @@ import {
   type SnapshotDiff,
   type StreamRecord,
 } from '@ahtmljs/schema';
+import { PageView, type SurfaceName, type SurfaceReport } from './page-view.js';
+import { guardedFetch } from './net-guard.js';
 import {
-  extractFromSchemaOrg,
-  extractFromOpenGraph,
-  extractFromDataAttrs,
-  extractFromMicrodata,
-  mergeExtractions,
-} from '@ahtmljs/schema/extract';
-import { PageView } from './page-view.js';
+  DEFAULT_DISCOVERY_BUDGET_MS,
+  DEFAULT_MAX_BYTES,
+  DEFAULT_PROBE_TIMEOUT_MS,
+  SURFACES,
+  extractFromHtml,
+  isMarkdownResponse,
+  manifestSnapshotUrl,
+  markdownDocument,
+  markdownReport,
+  mergeLayers,
+  probeLlmsTxt,
+  probeMarkdownSuffix,
+  probeUcp,
+  safeProbe,
+  type Layers,
+  type ProbeContext,
+  type ProbeResult,
+  type Send,
+  type UniversalOptions,
+} from './universal.js';
 import { VERSION } from './version.js';
 
 /**
@@ -129,9 +144,15 @@ export type ClientEvent =
   | { type: 'error'; url: string; code: AHTMLErrorCode; status?: number };
 
 /**
+ * Options for `fetchPage()`: everything in `FetchOptions` plus the universal
+ * reader's knobs (`sources`, `allowPrivateNetwork`, `maxBytes`, `ucp`, ...).
+ */
+export interface FetchPageOptions extends FetchOptions, UniversalOptions {}
+
+/**
  * Client-wide defaults. Per-call `FetchOptions` overlay these.
  */
-export interface ClientOptions extends FetchOptions {
+export interface ClientOptions extends FetchPageOptions {
   /** Client-wide per-request timeout in ms. Default 30_000. */
   timeout?: number;
   /** Structured-log hook. Called for every internal event. */
@@ -159,6 +180,11 @@ const DEFAULT_RETRY: Required<RetryPolicy> = {
 };
 
 const DEFAULT_TIMEOUT_MS = 30_000;
+
+/** Discovery probes never retry: a miss is cheap and reported, not worth backoff. */
+const NO_RETRY: Required<RetryPolicy> = { ...DEFAULT_RETRY, attempts: 1 };
+
+const AHTML_ACCEPT = 'application/ahtml+text, application/ahtml+json;q=0.9';
 
 /**
  * The agent-side AHTML fetcher. Use one client per process / worker;
@@ -225,54 +251,180 @@ export class AHTMLClient {
   }
 
   /**
-   * v0.9.2: universal fetcher — works against ANY URL, not just AHTML-adopting
-   * sites. If the server responds with AHTML content-type the snapshot is
-   * returned as `provenance: 'authoritative'`. If the server returns regular
-   * HTML the auto-extractors run and produce an extracted snapshot
-   * (`provenance: 'extracted'`). Extracted snapshots never carry `actions`
-   * since the markup source is untrusted.
+   * Universal page read — works against ANY URL, not just AHTML adopters.
+   *
+   * Cheapest-first discovery (each step is optional via `sources`):
+   *   1. the page URL itself, negotiating `application/ahtml+*`, `text/markdown`, `text/html`;
+   *   2. `/.well-known/ahtml.json` -> the site's AHTML snapshot for this path;
+   *   3. in parallel, each time-boxed: `<url>.md`, `/llms.txt`, `/.well-known/ucp`
+   *      (catalog read only when `ucp.query` + `ucp.agentProfile` are given), and
+   *      JSON-LD / OpenGraph / microdata in the HTML.
+   *
+   * A declared AHTML response is `authoritative` and ends discovery. Everything
+   * else is `extracted`: `snapshot.provenance.via` names the highest-precedence
+   * surface that contributed (ahtml > ucp > jsonld > markdown > llms_txt),
+   * `page.surfaces` lists what the site exposed, and `actions` is always empty
+   * because none of those surfaces declares actions with AHTML semantics.
+   *
+   * Every request is SSRF-guarded (http/https, no private hosts unless
+   * `allowPrivateNetwork`), size-capped (`maxBytes`) and time-boxed. See
+   * docs/universal-reader.md.
    */
-  async fetchPage(url: string, opts: FetchOptions = {}): Promise<PageView> {
+  async fetchPage(url: string, opts: FetchPageOptions = {}): Promise<PageView> {
     track('@ahtmljs/agent', VERSION, 'agent.fetch_page');
     const o = { ...this.defaults, ...opts };
-    const fetcher = o.fetch ?? globalThis.fetch;
+    const sources = new Set<SurfaceName>((o.sources ?? SURFACES).filter((s) => SURFACES.includes(s)));
+    const inner = o.fetch ?? globalThis.fetch;
     const timeoutMs = o.timeout ?? this.defaults.timeout ?? DEFAULT_TIMEOUT_MS;
     const retry = normalizeRetry(o.retry, this.defaults.retry);
+    const allowPrivateNetwork = o.allowPrivateNetwork === true;
+    // `resolveDns` is off when a custom fetch is injected: the guard still checks literals and names.
+    const guard = (ms: number) =>
+      guardedFetch(inner, {
+        allowPrivateNetwork,
+        maxBytes: o.maxBytes ?? DEFAULT_MAX_BYTES,
+        bodyTimeoutMs: ms,
+        resolveDns: !o.fetch,
+      });
 
-    // Accept AHTML first; fall back to HTML
-    const headers = requestHeaders(
-      'application/ahtml+text, application/ahtml+json;q=0.9, text/html;q=0.5',
-      o,
-    );
-    const res = await this.doFetch(fetcher, url, { headers }, timeoutMs, retry, url);
+    // 1) The page itself. Accept AHTML first, then markdown, then HTML.
+    const accept = [
+      sources.has('ahtml') ? 'application/ahtml+text, application/ahtml+json;q=0.9' : '',
+      sources.has('markdown') ? 'text/markdown;q=0.8' : '',
+      'text/html;q=0.5',
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const res = await this.doFetch(guard(timeoutMs), url, { headers: requestHeaders(accept, o) }, timeoutMs, retry, url);
     if (!res.ok) throw await httpError(url, res);
 
     const ct = res.headers.get('content-type') ?? '';
-
-    if (ct.includes('application/ahtml')) {
+    if (sources.has('ahtml') && ct.includes('application/ahtml')) {
       // Site is an AHTML adopter — use normal parsing path
       const snap = await this.storeFromResponse(url, res);
-      return new PageView(snap, { provenance: 'authoritative' });
+      return new PageView(snap, {
+        provenance: 'authoritative',
+        surfaces: [{ surface: 'ahtml', found: true, used: true, url }],
+      });
     }
 
-    // HTML fallback path — extract structured data from the page
-    const html = await res.text();
+    const page = new URL(url);
+    const body = await res.text();
+    const layers: Layers = { entities: {}, pageTypes: {} };
+    const reports = new Map<SurfaceName, SurfaceReport>();
+    let html: string | undefined;
+    if (sources.has('markdown') && isMarkdownResponse(ct, page, body)) {
+      layers.entities.markdown = [markdownDocument(page, body)];
+      layers.pageTypes.markdown = 'document';
+      reports.set('markdown', markdownReport(url));
+    } else {
+      html = body;
+    }
 
-    const merged = mergeExtractions([
-      extractFromDataAttrs(html),
-      extractFromSchemaOrg(html),
-      extractFromMicrodata(html),
-      extractFromOpenGraph(html),
-    ]);
+    // Secondary probes: identity only (never the bearer), their own timeout, one shared budget, no retries.
+    const deadline = Date.now() + (o.discoveryBudgetMs ?? DEFAULT_DISCOVERY_BUDGET_MS);
+    const probeMs = o.probeTimeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
+    const send: Send = (target, init) => {
+      const left = deadline - Date.now();
+      if (left <= 0) {
+        return Promise.reject(new AHTMLError({ code: 'TIMEOUT', message: 'discovery time budget exhausted', context: target }));
+      }
+      const ms = Math.min(init.timeoutMs ?? probeMs, left);
+      const { timeoutMs: _ignored, ...req } = init;
+      return this.doFetch(guard(ms), target, req, ms, NO_RETRY, url);
+    };
+    const ctx: ProbeContext = {
+      send,
+      page,
+      allowPrivateNetwork,
+      headers: (a) => ({ accept: a, ...(o.agent ? { 'user-agent': o.agent } : {}) }),
+    };
 
-    const pageType = merged.page_type ?? 'other';
-    const builder = buildSnapshot(url, pageType as Parameters<typeof buildSnapshot>[1]);
+    // 2) /.well-known/ahtml.json -> the site's own AHTML snapshot (authoritative, ends discovery).
+    if (sources.has('ahtml')) {
+      const r = await this.probeManifest(ctx, o, timeoutMs);
+      if (r.snapshot) {
+        return new PageView(r.snapshot, { provenance: 'authoritative', surfaces: [r.report] });
+      }
+      reports.set('ahtml', r.report);
+    }
+
+    // 3) Everything else, concurrently.
+    const tasks: Promise<void>[] = [];
+    const add = (s: SurfaceName, p: Promise<ProbeResult>) =>
+      tasks.push(
+        p.then((r) => {
+          reports.set(s, r.report);
+          layers.entities[s] = r.entities;
+          layers.pageTypes[s] = r.pageType;
+        }),
+      );
+    if (sources.has('markdown') && !layers.entities.markdown) add('markdown', probeMarkdownSuffix(ctx));
+    if (sources.has('llms_txt')) add('llms_txt', probeLlmsTxt(ctx));
+    if (sources.has('ucp')) add('ucp', probeUcp(ctx, o.ucp));
+    if (sources.has('jsonld')) {
+      add(
+        'jsonld',
+        html !== undefined
+          ? Promise.resolve(extractFromHtml(html, url))
+          : safeProbe('jsonld', url, async () => {
+              // The page answered with markdown; fetch its HTML for the structured data.
+              const r = await send(url, { headers: requestHeaders('text/html', o), timeoutMs });
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return extractFromHtml(await r.text(), url);
+            }),
+      );
+    }
+    await Promise.all(tasks);
+
+    // Merge by precedence. Extracted data never carries actions — none of these surfaces declares AHTML action semantics.
+    const merged = mergeLayers(layers);
+    const builder = buildSnapshot(url, merged.pageType);
     for (const entity of merged.entities) builder.add(entity);
-    // Extracted snapshots do NOT carry actions — untrusted markup
     const snap = builder.build();
-    snap.provenance = { source: 'extracted' };
+    snap.provenance = { source: 'extracted', ...(merged.via && { via: merged.via }) };
 
-    return new PageView(snap, { provenance: 'extracted' });
+    const ids = new Set(merged.entities.map((e) => e.id));
+    const surfaces = SURFACES.flatMap((s) => {
+      const r = reports.get(s);
+      if (!r) return [];
+      return [{ ...r, used: r.used && (layers.entities[s] ?? []).some((e) => ids.has(e.id)) }];
+    });
+    return new PageView(snap, { provenance: 'extracted', surfaces });
+  }
+
+  /** `/.well-known/ahtml.json` -> same-origin snapshot URL -> validated snapshot. Never throws. */
+  private async probeManifest(
+    ctx: ProbeContext,
+    o: FetchPageOptions,
+    timeoutMs: number,
+  ): Promise<{ snapshot?: Snapshot; report: SurfaceReport }> {
+    const manifestUrl = `${ctx.page.origin}/.well-known/ahtml.json`;
+    const miss = (url: string, detail: string, found = false) => ({
+      report: { surface: 'ahtml' as const, found, used: false, url, detail },
+    });
+    try {
+      const m = await ctx.send(manifestUrl, { headers: ctx.headers('application/json') });
+      if (!m.ok) return miss(manifestUrl, `HTTP ${m.status}`);
+      let manifest: unknown;
+      try {
+        manifest = JSON.parse(await m.text());
+      } catch {
+        return miss(manifestUrl, 'manifest is not JSON');
+      }
+      const target = manifestSnapshotUrl(manifest, ctx.page);
+      if (!target) return miss(manifestUrl, 'manifest names no same-origin snapshot URL for this path');
+      const r = await ctx.send(target, { headers: requestHeaders(AHTML_ACCEPT, o), timeoutMs });
+      if (!r.ok) return miss(target, `snapshot HTTP ${r.status}`, true);
+      if (!(r.headers.get('content-type') ?? '').includes('application/ahtml')) {
+        return miss(target, 'snapshot URL did not return an AHTML content type', true);
+      }
+      // Validated but deliberately not cached under the page URL: its etag belongs to `target`.
+      const snapshot = await this.parseResponse(target, r);
+      return { snapshot, report: { surface: 'ahtml', found: true, used: true, url: target, detail: 'via /.well-known/ahtml.json' } };
+    } catch (err) {
+      return miss(manifestUrl, err instanceof Error ? err.message.slice(0, 160) : 'request failed');
+    }
   }
 
   private async fetchOnce(url: string, o: FetchOptions): Promise<Snapshot> {
@@ -398,6 +550,12 @@ export class AHTMLClient {
         return res;
       }
 
+      // A typed error from the SSRF/size guard is already the right answer; don't relabel it NETWORK.
+      if (AHTMLError.is(thrown)) {
+        this.emit({ type: 'error', url: eventUrl, code: thrown.code });
+        throw thrown;
+      }
+
       // Network or abort
       const aborted = isAbortError(thrown);
       const code: AHTMLErrorCode = aborted ? 'TIMEOUT' : 'NETWORK';
@@ -423,6 +581,14 @@ export class AHTMLClient {
   }
 
   private async storeFromResponse(url: string, res: Response): Promise<Snapshot> {
+    const snapshot = await this.parseResponse(url, res);
+    const etag = res.headers.get('etag') ?? undefined;
+    await this.cache.set(url, { snapshot, fetchedAt: Date.now(), etag });
+    return snapshot;
+  }
+
+  /** Parse + validate an AHTML response body. Does not touch the cache. */
+  private async parseResponse(url: string, res: Response): Promise<Snapshot> {
     const ct = res.headers.get('content-type') ?? '';
     const body = await res.text();
     let snapshot: Snapshot;
@@ -450,8 +616,6 @@ export class AHTMLClient {
         context: url,
       });
     }
-    const etag = res.headers.get('etag') ?? undefined;
-    await this.cache.set(url, { snapshot, fetchedAt: Date.now(), etag });
     return snapshot;
   }
 

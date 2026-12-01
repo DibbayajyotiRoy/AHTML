@@ -6,6 +6,7 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request as httpRequest, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { readFileSync } from 'node:fs';
 import { snapshot, toJson } from '@ahtmljs/schema';
 import { startBridge, type RunningBridge } from '../commands/bridge.js';
 
@@ -103,6 +104,8 @@ describe('ahtml bridge', () => {
     const init = (await (await post(bridge.mcpUrl, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })).json()) as any;
     assert.equal(init.id, 1);
     assert.equal(init.result.protocolVersion, '2025-06-18');
+    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+    assert.equal(init.result.serverInfo.version, pkg.version, 'bridge /mcp reports the real CLI version');
     assert.ok(init.result.capabilities.tools);
 
     const note = await post(bridge.mcpUrl, { jsonrpc: '2.0', method: 'notifications/initialized' });
@@ -110,12 +113,51 @@ describe('ahtml bridge', () => {
 
     const list = (await (await post(bridge.mcpUrl, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as any;
     const names = list.result.tools.map((t: any) => t.name);
-    assert.ok(['fetch_page', 'list_pages', 'search', 'invoke_action'].every((n) => names.includes(n)), names.join());
+    // shared native handler: read_snapshot + one tool per action, plus the read-only navigation tools of `ahtml mcp`
+    assert.deepEqual(names, ['read_snapshot', 'fetch_page', 'list_pages', 'search', 'add_to_cart', 'purchase']);
+    assert.ok(!names.includes('invoke_action'), 'the ungated invoke_action is replaced by gated per-action tools');
 
     const bad = (await (await post(bridge.mcpUrl, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'nope' } })).json()) as any;
     assert.equal(bad.error.code, -32602);
     const unk = (await (await post(bridge.mcpUrl, { jsonrpc: '2.0', id: 4, method: 'nope' })).json()) as any;
     assert.equal(unk.error.code, -32601);
+  });
+
+  test('MCP /mcp: safe action executes; priced one is a dry run until confirm:true (never reaches execute_url)', async () => {
+    hits.length = 0;
+    const callTool = async (name: string, args: unknown) =>
+      ((await (await post(bridge.mcpUrl, { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name, arguments: args } }, { 'content-type': 'application/json', 'mcp-protocol-version': '2025-06-18' })).json()) as any).result;
+
+    const snap = await callTool('read_snapshot', {});
+    assert.match(snap.content[0].text, /MacBook Bridge Test/);
+
+    const safe = await callTool('add_to_cart', { sku: 'mbp' });
+    assert.equal(safe.structuredContent.executed, true);
+    assert.deepEqual(hits, [{ path: '/api/cart', body: JSON.stringify({ sku: 'mbp' }) }]);
+
+    const dry = await callTool('purchase', { sku: 'mbp' });
+    assert.match(dry.content[0].text, /DRY RUN/);
+    assert.equal(dry.structuredContent.simulated, true);
+    assert.equal(hits.length, 1, 'priced action must not reach execute_url without confirmation');
+
+    const ok = await callTool('purchase', { sku: 'mbp', confirm: true });
+    assert.equal(ok.structuredContent.executed, true);
+    assert.equal(hits.length, 2);
+    assert.deepEqual(hits[1], { path: '/api/checkout', body: JSON.stringify({ sku: 'mbp' }) });
+  });
+
+  test('MCP /mcp: 2026-07-28 client gets input_required (not an execution) for a priced action', async () => {
+    hits.length = 0;
+    const meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': { elicitation: {} } };
+    const res = await post(
+      bridge.mcpUrl,
+      { jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'purchase', arguments: { sku: 'mbp' }, _meta: meta } },
+      { 'content-type': 'application/json', 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': 'purchase' },
+    );
+    const r = ((await res.json()) as any).result;
+    assert.equal(r.resultType, 'input_required');
+    assert.equal(Object.values(r.inputRequests as Record<string, any>)[0].method, 'elicitation/create');
+    assert.equal(hits.length, 0);
   });
 
   test('MCP /mcp rejects GET (405), non-JSON posts (415) and bad JSON (-32700)', async () => {

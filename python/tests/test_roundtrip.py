@@ -67,3 +67,28 @@ def test_unknown_top_level_keys_are_not_emitted() -> None:
     snap = ahtml.from_json(ref)
     snap["_totally_unknown"] = True
     assert "_totally_unknown" not in ahtml.to_json(snap)
+
+
+def test_compact_policy_lines_are_additive_and_legacy_text_parses_as_before() -> None:
+    """content_signals / reversible_policy are own-line extensions (SPEC §9):
+    text without them parses exactly as it always did."""
+    head = "@ahtml 0.1\n@url https://x.com/\n@fetched 2026-01-01T00:00:00.000Z\n@page_type checkout\n"
+    legacy = (
+        head
+        + "\n@policy\n  agents_welcome: yes\n"
+        + "\n(action) a\n  reversible: P30D full_refund\n"
+        + "\n(action) b\n  reversible: store_credit\n"  # old policy-only output: still read as a window
+    )
+    snap = ahtml.from_compact(legacy)
+    assert "content_signals" not in snap["policy"]
+    assert snap["actions"][0]["reversible"] == {"reversible": True, "window": "P30D", "policy": "full_refund"}
+    assert snap["actions"][1]["reversible"] == {"reversible": True, "window": "store_credit"}
+
+    new = (
+        head
+        + "\n@policy\n  agents_welcome: yes\n  content_signals: ai_train=denied search=allowed\n"
+        + "\n(action) a\n  reversible: no\n  reversible_policy: final_sale\n"
+    )
+    snap = ahtml.from_compact(new)
+    assert snap["policy"]["content_signals"] == {"ai_train": "denied", "search": "allowed"}
+    assert snap["actions"][0]["reversible"] == {"reversible": False, "policy": "final_sale"}

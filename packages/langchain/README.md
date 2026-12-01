@@ -1,5 +1,7 @@
 # @ahtmljs/langchain
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=langchain) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 > Deterministic, chunk-preserving ingestion of any AHTML-emitting site into a vector DB — a LangChain.js document loader for [AHTML](https://github.com/DibbayajyotiRoy/AHTML).
 
 [![npm version](https://img.shields.io/npm/v/@ahtmljs/langchain.svg)](https://www.npmjs.com/package/@ahtmljs/langchain)

@@ -1,7 +1,7 @@
 # AHTML
 
 > The HTML of the agent web. TypeScript plugin for Next.js / Vite /
-> SvelteKit that turns any website into an MCP server, an OpenAPI
+> SvelteKit that emits an MCP tool catalog (and can serve a live MCP endpoint), an OpenAPI
 > provider, a JSON-LD source, and a token-optimal semantic snapshot —
 > from one source. Agents read 5–100× fewer tokens. Browsers see the
 > same HTML. Zero migration.

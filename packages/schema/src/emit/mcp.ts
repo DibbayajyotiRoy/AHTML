@@ -7,9 +7,12 @@
  * {@link snapshotsToMcp}. Adapters keep only the request handler that picks
  * up the current host and serializes the manifest to JSON.
  *
- * AHTML snapshots already carry typed action contracts. By emitting them at
- * `/ahtml/mcp.json`, a site automatically exposes itself as an MCP server-
- * compatible tool surface — no separate MCP server required.
+ * AHTML snapshots already carry typed action contracts. Emitting them at
+ * `/ahtml/mcp.json` publishes a static tool CATALOG: a custom JSON manifest
+ * (`schema_version: "0.1"`) for crawlers, directories and tooling. It is NOT an
+ * MCP server and no MCP client can connect to it. For a live server that Claude,
+ * ChatGPT, Cursor and the official SDKs connect to, use `createMcpHandler`
+ * (`../http/mcp.ts`, served at `/ahtml/mcp-server`).
  */
 
 import type { Action, Snapshot } from '../types.js';

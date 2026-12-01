@@ -30,6 +30,10 @@
 import type { Policy, VerifyKey } from '@ahtmljs/schema';
 
 export interface AHTMLConfig {
+  /**
+   * Canonical site origin. Leave empty (`''`) to have the well-known and llms.txt
+   * routes use the origin of the incoming request instead.
+   */
   site: string;
   policy?: Policy;
   /** Default TTL in seconds applied to snapshots that don't set their own. */
@@ -40,6 +44,12 @@ export interface AHTMLConfig {
   emit_mcp?: boolean;
   /** Emit OpenAPI at /ahtml/openapi.json — default true. */
   emit_openapi?: boolean;
+  /**
+   * Advertise the live MCP server (`/ahtml/mcp-server`, mounted with
+   * `createMcpServerRoute` from `@ahtmljs/next/mcp`) as `endpoints.mcp_server`
+   * in `/.well-known/ahtml.json`. Default false — set it once the route exists.
+   */
+  emit_mcp_server?: boolean;
   /** v0.9.5: when true, agents without a valid HTTP Message Signature get policy downgrade. */
   verifyAgents?: boolean;
   /** v0.9.5: keys used to verify incoming agent HTTP Message Signatures. */

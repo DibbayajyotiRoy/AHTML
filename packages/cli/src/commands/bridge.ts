@@ -4,22 +4,28 @@
  *
  *   A2A  GET  /.well-known/agent-card.json   Agent Card (skills = snapshot actions)
  *        POST /a2a                           JSON-RPC (SendMessage / message/send, GetTask / tasks/get)
- *   MCP  POST /mcp                           Streamable-HTTP-style JSON-RPC (same tools as `ahtml mcp`)
+ *   MCP  POST /mcp                           Native MCP server (Streamable HTTP, protocol 2026-07-28 and the
+ *                                            2025-x handshakes) — the shared `createMcpHandler` from
+ *                                            @ahtmljs/schema: `read_snapshot`, one tool per snapshot action,
+ *                                            plus the read-only navigation tools of `ahtml mcp`
+ *                                            (`fetch_page`, `list_pages`, `search`)
  *
- * AHTML adopters get their typed actions as A2A skills; plain HTML sites get an
- * extracted snapshot (read-only: extracted snapshots never carry actions).
+ * AHTML adopters get their typed actions as A2A skills and MCP tools; plain HTML
+ * sites get an extracted snapshot (read-only: extracted snapshots never carry actions).
  *
- * Safety: A2A actions that are priced, irreversible or confirmation-required are
- * dry-run only unless the caller sends `metadata.confirm=true`. Binds to
+ * Safety: actions that are priced, irreversible or confirmation-required are
+ * dry-run only unless the caller confirms (A2A `metadata.confirm=true`; MCP
+ * elicitation or `confirm: true`). Binds to
  * 127.0.0.1 by default and rejects foreign Host headers (DNS rebinding) and
  * non-JSON POSTs (cross-site form posts).
  */
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createA2AHandler, type Snapshot } from '@ahtmljs/schema';
+import { createA2AHandler, createMcpHandler as createSiteMcpHandler, type McpExtraTool, type Snapshot } from '@ahtmljs/schema';
 import { AHTMLClient } from '@ahtmljs/agent';
-import { createMcpHandler, type JsonRpcRequest } from './mcp.js';
+import { createMcpHandler } from './mcp.js';
+import { VERSION } from '../version.js';
 
 export interface BridgeOptions {
   port?: number;
@@ -37,7 +43,6 @@ export interface RunningBridge {
 
 const MAX_BODY = 1_000_000;
 const SNAPSHOT_TTL_MS = 30_000;
-const MCP_VERSIONS = ['2025-06-18', '2025-03-26'];
 
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -75,7 +80,8 @@ export async function startBridge(targetUrl: string, opts: BridgeOptions = {}): 
   const pageUrl = targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`;
 
   // Shared by A2A (snapshot + executor) — fetched lazily, cached briefly.
-  const client = new AHTMLClient();
+  // The operator chose this target on the command line (often localhost), so the SSRF guard is relaxed.
+  const client = new AHTMLClient({ allowPrivateNetwork: true });
   let cached: { at: number; snap: Snapshot } | undefined;
   const getSnapshot = async (): Promise<Snapshot> => {
     if (cached && Date.now() - cached.at < SNAPSHOT_TTL_MS) return cached.snap;
@@ -107,34 +113,26 @@ export async function startBridge(targetUrl: string, opts: BridgeOptions = {}): 
     }
   };
 
-  const mcp = await createMcpHandler(pageUrl);
+  // Read-only navigation tools of the stdio proxy, offered next to the snapshot tools.
+  // (Its ungated `invoke_action` is NOT carried over: actions are individual, gated MCP tools.)
+  const nav = await createMcpHandler(pageUrl);
+  const navTools = (((await nav.handle({ jsonrpc: '2.0', id: 0, method: 'tools/list' })) as { result: { tools: Array<Omit<McpExtraTool, 'call'>> } }).result.tools)
+    .filter((t) => t.name !== 'invoke_action')
+    .map(
+      (t): McpExtraTool => ({
+        ...t,
+        annotations: { title: t.name, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+        call: async (args) => {
+          const r = (await nav.handle({ jsonrpc: '2.0', id: 0, method: 'tools/call', params: { name: t.name, arguments: args } })) as {
+            result?: { content: Array<{ text: string }> };
+          };
+          return r.result?.content[0]?.text ?? '';
+        },
+      }),
+    );
+  const mcp = createSiteMcpHandler(getSnapshot, { invoke, name: 'ahtml-bridge', version: VERSION, extraTools: navTools });
   let a2a: ((r: Request) => Promise<Response>) | undefined;
   const allowedHosts = new Set(['localhost', '127.0.0.1', '[::1]', host]);
-
-  async function mcpHttp(req: Request): Promise<Response> {
-    if (req.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
-    if (!(req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) {
-      return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Content-Type must be application/json' } }, 415);
-    }
-    let msg: unknown;
-    try {
-      msg = await req.json();
-    } catch {
-      return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
-    }
-    if (typeof msg !== 'object' || msg === null || Array.isArray(msg) || typeof (msg as JsonRpcRequest).method !== 'string') {
-      return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
-    }
-    const rpc = msg as JsonRpcRequest;
-    const reply = await mcp.handle(rpc);
-    if (!reply || rpc.id === undefined) return new Response(null, { status: 202 }); // notification
-    if ('error' in reply) return json({ jsonrpc: '2.0', id: rpc.id, error: reply.error });
-    // Echo the client's protocol version when we know it (tools-only, wire-identical).
-    const r = reply.result as { protocolVersion?: string };
-    const asked = (rpc.params as { protocolVersion?: string } | undefined)?.protocolVersion;
-    if (rpc.method === 'initialize' && asked && MCP_VERSIONS.includes(asked)) r.protocolVersion = asked;
-    return json({ jsonrpc: '2.0', id: rpc.id, result: reply.result });
-  }
 
   const server = createServer((req, res) => {
     (async () => {
@@ -144,7 +142,7 @@ export async function startBridge(targetUrl: string, opts: BridgeOptions = {}): 
       const path = new URL(r.url).pathname;
       if (path === '/.well-known/agent-card.json' && r.method === 'GET') return send(res, await a2a!(r));
       if (path === '/a2a') return send(res, await a2a!(r));
-      if (path === '/mcp') return send(res, await mcpHttp(r));
+      if (path === '/mcp') return send(res, await mcp(r));
       if (path === '/' && r.method === 'GET') {
         return send(res, json({ agent_card: bridge.cardUrl, a2a: bridge.a2aUrl, mcp: bridge.mcpUrl }));
       }
@@ -197,8 +195,8 @@ export async function runBridge(targetUrl: string, opts: BridgeOptions = {}): Pr
       `Connect:\n` +
       `  claude mcp add --transport http ahtml ${local}/mcp\n` +
       `  A2A clients:    point them at ${local}  (card: ${local}/.well-known/agent-card.json)\n\n` +
-      `Priced / irreversible / confirmation-required actions stay dry-run over A2A\n` +
-      `until the request carries metadata.confirm=true. Ctrl+C to stop.\n`,
+      `Priced / irreversible / confirmation-required actions stay dry-run until confirmed\n` +
+      `(A2A: metadata.confirm=true; MCP: elicitation prompt, or confirm: true). Ctrl+C to stop.\n`,
   );
   return new Promise<number>((resolve) => {
     const stop = () => void bridge.close().then(() => resolve(0));

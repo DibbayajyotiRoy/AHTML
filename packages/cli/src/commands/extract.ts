@@ -19,6 +19,7 @@ import {
   type Extraction,
 } from '@ahtmljs/extract';
 import { fetchHtml } from '../fetch.js';
+import { pageTypeFor } from '../page-type.js';
 
 /** Minimal ANSI helpers — intentionally not imported from cli.ts. */
 const USE_COLOR =
@@ -51,7 +52,7 @@ export async function runExtract(url: string, flags: { json?: boolean } = {}): P
   const merged = mergeExtractions([dataAttrs, schemaOrg, microdata, openGraph]);
 
   // Build snapshot
-  const pageType = (merged.page_type as Parameters<typeof snapshot>[1]) ?? 'generic';
+  const pageType = pageTypeFor(merged);
   let builder = snapshot(url, pageType);
   for (const entity of merged.entities) {
     builder = builder.add(entity);

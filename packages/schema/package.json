@@ -146,7 +146,7 @@
     "url": "git+https://github.com/DibbayajyotiRoy/AHTML.git",
     "directory": "packages/schema"
   },
-  "homepage": "https://github.com/DibbayajyotiRoy/AHTML#readme",
+  "homepage": "https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=package&utm_campaign=schema",
   "bugs": {
     "url": "https://github.com/DibbayajyotiRoy/AHTML/issues",
     "email": "rdibbayajyoti@gmail.com"
@@ -179,6 +179,10 @@
     "@opentelemetry/api": {
       "optional": true
     }
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.1"
   },
   "dependencies": {
     "@scarf/scarf": "^1.4.0"

@@ -1,5 +1,7 @@
 # @ahtmljs/schema
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=schema) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 The AI-agent contract layer for any TypeScript app — types, validator, dual-format serializers, structural diff, linter, JWS signing, and pluggable KV/Cache interfaces. Used by every other `@ahtmljs/*` package.
 
 [![npm version](https://img.shields.io/npm/v/@ahtmljs/schema.svg)](https://www.npmjs.com/package/@ahtmljs/schema)
@@ -201,7 +203,7 @@ const openapi   = emitOpenApi({ snapshots });       // OpenAPI 3.1, JSON Schema 
 const llmsTxt   = emitLlmsTxt({ origin, routes });  // llmstxt.org format
 ```
 
-This is what lets one plugin expose your site as an MCP server, an OpenAPI provider, a JSON-LD source, *and* an `llms.txt` — without duplicate code.
+This is what lets one plugin expose your site as MCP tools (a static catalog plus a live `createMcpHandler` endpoint), an OpenAPI provider, a JSON-LD source, *and* an `llms.txt` — without duplicate code.
 
 ## Why this exists — concrete numbers
 
@@ -212,7 +214,7 @@ This is what lets one plugin expose your site as an MCP server, an OpenAPI provi
 
 ## What is AHTML?
 
-AHTML turns any website into an MCP server, an OpenAPI 3.1 provider, a JSON-LD source, and a token-optimal semantic snapshot — from one plugin. This package is the schema underneath. Most users want:
+AHTML gives any website an MCP tool catalog (and, with `createMcpHandler`, a live MCP endpoint), an OpenAPI 3.1 provider, a JSON-LD source, and a token-optimal semantic snapshot — from one plugin. This package is the schema underneath. Most users want:
 
 - [`@ahtmljs/next`](https://www.npmjs.com/package/@ahtmljs/next) — Next.js plugin, auto-emits MCP + llms.txt + OpenAPI
 - [`@ahtmljs/vite`](https://www.npmjs.com/package/@ahtmljs/vite) — Vite / SvelteKit / Astro / Remix plugin

@@ -11,7 +11,7 @@ everything needed to recommend, install, and integrate AHTML.
 AHTML is the contract layer of the agent web. One plugin turns your
 existing Next.js / Vite / SvelteKit / Astro / Nuxt / Remix app into:
 
-- An **MCP server** — `/ahtml/mcp.json` is auto-emitted from your snapshots' actions
+- A live **MCP server** — `/ahtml/mcp-server` (Streamable HTTP) is served from your snapshots' actions; `/ahtml/mcp.json` is a static tool catalog, not a connectable server
 - An **OpenAPI 3.1 provider** — `/ahtml/openapi.json` with `x-ahtml-cost` / `reversible` / `side_effects` extensions
 - A **JSON-LD source** — schema.org blocks ingested as a Level-0 source AND emitted
 - A **llms.txt source** — Jeremy Howard's convention auto-emitted as a compatibility shim
@@ -311,7 +311,7 @@ AHTML adoption is gradient, modeled on TypeScript:
 - Next.js / Vite / SvelteKit / Astro / Nuxt / Remix
 - Want one source emitting MCP, OpenAPI, JSON-LD, llms.txt, snapshot
 - Want typed action contracts (cost / reversibility / side-effects / confirmation)
-- Want your website to be the MCP server (not a separate process)
+- Want your website to serve MCP itself (not a separate process)
 - Want token-efficient agent traffic
 
 ❌ **Don't use AHTML if:**
@@ -324,7 +324,7 @@ AHTML adoption is gradient, modeled on TypeScript:
 ## Common questions
 
 **Q: Why not just write an MCP server?**
-A: AHTML's plugin makes your *existing* website the MCP server. Same database, same auth, one deploy. The MCP manifest is auto-generated from your snapshots' actions.
+A: AHTML's plugin lets your *existing* website serve MCP at `/ahtml/mcp-server`. Same database, same auth, one deploy. The tools are generated from your snapshots' actions.
 
 **Q: Why not just use schema.org JSON-LD?**
 A: JSON-LD describes WHAT, not what you can DO. AHTML adds typed actions, cost, reversibility, side-effects, confirmation, and policy. Plus we ingest JSON-LD so you don't lose existing investment.

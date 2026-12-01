@@ -24,6 +24,9 @@ import {
   mergeExtractions,
 } from '@ahtmljs/extract';
 import { fetchHtml } from '../fetch.js';
+import { VERSION } from '../version.js';
+
+const UA = `AHTML-CLI/${VERSION}`;
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -123,7 +126,7 @@ export async function createMcpHandler(targetUrl: string): Promise<McpHandler> {
   let manifest: WellKnownManifest | null = null;
   try {
     const res = await fetch(`${origin}/.well-known/ahtml.json`, {
-      headers: { accept: 'application/json', 'user-agent': 'AHTML-CLI/0.9.3' },
+      headers: { accept: 'application/json', 'user-agent': UA },
       signal: AbortSignal.timeout(10_000),
     });
     if (res.ok) {
@@ -215,7 +218,7 @@ export async function createMcpHandler(targetUrl: string): Promise<McpHandler> {
         const encodedPath = encodeURIComponent(new URL(url).pathname);
         const snapUrl = `${origin}/ahtml/${encodedPath}`;
         const res = await fetch(snapUrl, {
-          headers: { accept: 'application/ahtml+text,*/*;q=0.8', 'user-agent': 'AHTML-CLI/0.9.3' },
+          headers: { accept: 'application/ahtml+text,*/*;q=0.8', 'user-agent': UA },
           signal: AbortSignal.timeout(30_000),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
@@ -296,7 +299,7 @@ export async function createMcpHandler(targetUrl: string): Promise<McpHandler> {
       const encodedPath = encodeURIComponent(new URL(pageUrl).pathname);
       const snapUrl = `${origin}/ahtml/${encodedPath}`;
       const res = await fetch(snapUrl, {
-        headers: { accept: 'application/ahtml+json', 'user-agent': 'AHTML-CLI/0.9.3' },
+        headers: { accept: 'application/ahtml+json', 'user-agent': UA },
         signal: AbortSignal.timeout(30_000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status} fetching snapshot`);
@@ -309,7 +312,7 @@ export async function createMcpHandler(targetUrl: string): Promise<McpHandler> {
       if (action.execute_url) {
         const execRes = await fetch(action.execute_url as string, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', 'user-agent': 'AHTML-CLI/0.9.3' },
+          headers: { 'content-type': 'application/json', 'user-agent': UA },
           body: JSON.stringify(actionArgs),
           signal: AbortSignal.timeout(30_000),
         });
@@ -334,7 +337,7 @@ export async function createMcpHandler(targetUrl: string): Promise<McpHandler> {
         return {
           result: {
             protocolVersion: '2024-11-05',
-            serverInfo: { name: 'ahtml-mcp', version: '0.9.3' },
+            serverInfo: { name: 'ahtml-mcp', version: VERSION },
             capabilities: { tools: {} },
           },
         };

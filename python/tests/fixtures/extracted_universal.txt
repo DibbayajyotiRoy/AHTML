@@ -1,0 +1,14 @@
+@ahtml 0.1
+@url https://shop.example.com/p/blue-runner
+@fetched 2026-01-01T00:00:00.000Z
+@page_type product_detail
+
+@provenance
+  source: extracted
+  via: ucp
+
+[product:blue-runner]
+  name: Blue Runner
+  price: 120 USD
+  attributes:
+    ucp_product_id: blue-runner

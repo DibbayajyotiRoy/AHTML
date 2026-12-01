@@ -34,7 +34,7 @@
     "url": "git+https://github.com/DibbayajyotiRoy/AHTML.git",
     "directory": "packages/vite"
   },
-  "homepage": "https://github.com/DibbayajyotiRoy/AHTML#readme",
+  "homepage": "https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=package&utm_campaign=vite",
   "bugs": {
     "url": "https://github.com/DibbayajyotiRoy/AHTML/issues",
     "email": "rdibbayajyoti@gmail.com"
@@ -60,7 +60,8 @@
     "semantic-web",
     "sveltekit",
     "solidstart",
-    "astro"
+    "astro",
+    "vite-plugin"
   ],
   "dependencies": {
     "@ahtmljs/schema": "1.1.2",

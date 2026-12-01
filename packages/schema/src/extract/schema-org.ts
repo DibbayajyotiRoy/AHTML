@@ -5,8 +5,12 @@
  * we get a free Level-0 AHTML snapshot with zero developer work.
  */
 
-import type { Entity, Product, Document } from '../types.js';
+import type { Entity, Product, Document, Money } from '../types.js';
 import type { Extraction } from './merge.js';
+
+const PRODUCT_TYPES = new Set(['Product', 'IndividualProduct', 'ProductModel']);
+const APP_TYPES = new Set(['SoftwareApplication', 'WebApplication', 'MobileApplication']);
+const ARTICLE_TYPES = new Set(['Article', 'BlogPosting', 'NewsArticle']);
 
 export function extractFromSchemaOrg(html: string): Extraction {
   const entities: Entity[] = [];
@@ -29,9 +33,12 @@ function visit(node: unknown, out: Entity[]): void {
     return;
   }
   const obj = node as Record<string, unknown>;
-  const type = obj['@type'];
+  // `@type` may be a string or an array (e.g. ["Product","SoftwareApplication"]).
+  const types = ([] as unknown[]).concat(obj['@type']);
+  const is = (set: Set<string>) => types.some((t) => typeof t === 'string' && set.has(t));
+  const isApp = is(APP_TYPES);
 
-  if (type === 'Product' || type === 'IndividualProduct' || type === 'ProductModel') {
+  if (is(PRODUCT_TYPES) || isApp) {
     const name = String(obj.name ?? '');
     const id = `product:${slug(name)}`;
     const p: Product = {
@@ -46,7 +53,9 @@ function visit(node: unknown, out: Entity[]): void {
     if (offers) {
       const offer = Array.isArray(offers) ? offers[0] : offers;
       if (offer) {
-        if (offer.price !== undefined && offer.priceCurrency) {
+        if (isApp) {
+          applyAppOffers(p, offers);
+        } else if (offer.price !== undefined && offer.priceCurrency) {
           p.price = { amount: Number(offer.price), currency: String(offer.priceCurrency) };
         }
         const avail = String(offer.availability ?? '').toLowerCase();
@@ -62,8 +71,9 @@ function visit(node: unknown, out: Entity[]): void {
         count: Number(rating.reviewCount ?? rating.ratingCount ?? 0),
       };
     }
+    if (isApp && typeof obj.url === 'string') p.attributes = { ...p.attributes, url: obj.url };
     out.push(p);
-  } else if (type === 'Article' || type === 'BlogPosting' || type === 'NewsArticle') {
+  } else if (is(ARTICLE_TYPES)) {
     const title = String(obj.headline ?? obj.name ?? '');
     const d: Document = {
       id: `document:${slug(title)}`,
@@ -83,6 +93,48 @@ function visit(node: unknown, out: Entity[]): void {
 
   // Recurse into nested arrays/objects so we catch deep entities
   for (const v of Object.values(obj)) visit(v, out);
+}
+
+/**
+ * SoftwareApplication pricing: one Product, `price` = cheapest offer ("from $X"),
+ * and when there are several tiers each one becomes a `variants[]` entry so no
+ * price is lost. AggregateOffer with nested `offers` is expanded; without them
+ * `lowPrice` is the price and `highPrice` lands in `attributes.price_high`.
+ * ponytail: cheapest by raw amount, assumes one currency per app.
+ */
+function applyAppOffers(p: Product, raw: unknown): void {
+  const tiers: Array<{ name?: string; money: Money; high?: number }> = [];
+  const walk = (o: unknown, inherited?: unknown): void => {
+    if (Array.isArray(o)) return o.forEach((x) => walk(x, inherited));
+    if (!o || typeof o !== 'object') return;
+    const r = o as Record<string, unknown>;
+    const currency = r.priceCurrency ?? inherited;
+    if (r.offers) return walk(r.offers, currency);
+    const val = r.price ?? r.lowPrice;
+    const amount = val === undefined || val === null || val === '' ? NaN : Number(val);
+    if (!Number.isFinite(amount) || !currency) return;
+    const high = Number(r.highPrice);
+    tiers.push({
+      ...(typeof r.name === 'string' && r.name && { name: r.name }),
+      money: { amount, currency: String(currency) },
+      ...(r.highPrice !== undefined && Number.isFinite(high) && { high }),
+    });
+  };
+  walk(raw);
+  if (!tiers.length) return;
+  p.price = tiers.reduce((a, b) => (b.money.amount < a.money.amount ? b : a)).money;
+  if (tiers.length > 1) {
+    const seen = new Set<string>();
+    p.variants = tiers.map((t, i) => {
+      const name = t.name ?? `Offer ${i + 1}`;
+      let id = `${p.id}:${slug(name)}`;
+      if (seen.has(id)) id += `-${i + 1}`;
+      seen.add(id);
+      return { id, name, price: t.money };
+    });
+  } else if (tiers[0]!.high !== undefined) {
+    p.attributes = { ...p.attributes, price_high: tiers[0]!.high };
+  }
 }
 
 function matchAll(s: string, re: RegExp): string[] {

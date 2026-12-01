@@ -1,0 +1,24 @@
+@ahtml 0.1
+@url https://shop.example.com/cart
+@fetched 2026-01-01T00:00:00.000Z
+@page_type checkout
+
+(action) bare_yes
+  reversible: yes
+
+(action) window_only
+  reversible: P14D
+
+(action) window_and_policy
+  reversible: P30D full_refund
+
+(action) policy_only
+  reversible: yes
+  reversible_policy: store_credit
+
+(action) final_sale
+  reversible: no
+  reversible_policy: final_sale
+
+(action) irreversible
+  reversible: no

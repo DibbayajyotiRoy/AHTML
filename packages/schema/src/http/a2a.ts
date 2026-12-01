@@ -108,8 +108,11 @@ function render(t: StoredTask, v1: boolean): Obj {
   };
 }
 
-/** Dry-run via the producer-side simulate handler (never touches the real action). */
-async function simulate(action: Action, input: Obj): Promise<SimulatedResponseBody> {
+/**
+ * Dry-run via the producer-side simulate handler (never touches the real action).
+ * Exported for `http/mcp.ts` (shared gate/simulate logic); NOT part of the package index.
+ */
+export async function simulate(action: Action, input: Obj): Promise<SimulatedResponseBody> {
   const run = createSimulateHandler({ action, predict: () => ({}) });
   const res = await run(new Request('http://a2a.invalid/dry-run', { method: 'POST', body: JSON.stringify(input) }));
   return (await res.json()) as SimulatedResponseBody;

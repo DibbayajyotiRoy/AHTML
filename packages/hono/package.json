@@ -34,7 +34,7 @@
     "url": "git+https://github.com/DibbayajyotiRoy/AHTML.git",
     "directory": "packages/hono"
   },
-  "homepage": "https://github.com/DibbayajyotiRoy/AHTML#readme",
+  "homepage": "https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=package&utm_campaign=hono",
   "bugs": {
     "url": "https://github.com/DibbayajyotiRoy/AHTML/issues",
     "email": "rdibbayajyoti@gmail.com"
@@ -58,7 +58,8 @@
     "cloudflare-workers",
     "bun",
     "deno",
-    "well-known"
+    "well-known",
+    "hono-middleware"
   ],
   "engines": {
     "node": ">=18"

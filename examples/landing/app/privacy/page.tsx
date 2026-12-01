@@ -1,22 +1,22 @@
 import type { Metadata } from 'next';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import { pageOg } from '@/lib/site';
+
+const DESC = 'How AHTML handles data: a library that runs on your servers, usage analytics listed field by field, and a cookieless site. No consent banner or ad trackers.';
 
 export const metadata: Metadata = {
   title: 'Privacy',
-  description:
-    'How AHTML handles data: an open-source library that runs on your servers, with anonymous usage analytics listed field by field, and a cookieless marketing site. No cookies, no consent banner, no ad trackers.',
+  description: DESC,
   alternates: { canonical: '/privacy' },
+  openGraph: pageOg('/privacy', 'Privacy', DESC),
 };
 
 export default function PrivacyPage() {
   return (
     <>
-      <Header />
-      <main className="section tall">
+      <main id="main" className="section tall">
         <div className="container" style={{ maxWidth: '64ch' }}>
           <div className="eyebrow">Privacy · effective 2026-10-08</div>
-          <h1 style={{ fontSize: 'clamp(40px, 6vw, 72px)' }}>Privacy policy.</h1>
+          <h1 className="page-h1">Privacy policy.</h1>
           <p className="lede" style={{ marginTop: 32 }}>
             AHTML is an open-source library that runs on <em>your</em> servers.
             We don&apos;t collect data from your site or your users through it.
@@ -44,22 +44,22 @@ export default function PrivacyPage() {
           <p>Each event carries only these fields:</p>
           <ul style={{ paddingLeft: 24, lineHeight: 1.7 }}>
             <li>
-              <strong>What ran</strong> — the event name (a fixed feature name from our source, such as <code>snapshot.build</code>), <code>pkg</code>, <code>pkg_version</code> and <code>count</code>.
+              <strong>What ran</strong>: the event name (a fixed feature name from our source, such as <code>snapshot.build</code>), <code>pkg</code>, <code>pkg_version</code> and <code>count</code>.
             </li>
             <li>
-              <strong>Runtime and platform</strong> — <code>runtime</code>, <code>runtime_version</code>, <code>os</code> and <code>arch</code>.
+              <strong>Runtime and platform</strong>: <code>runtime</code>, <code>runtime_version</code>, <code>os</code> and <code>arch</code>.
             </li>
             <li>
-              <strong>Coarse environment labels</strong> — <code>ci</code>, <code>ci_provider</code>, <code>env_class</code>, <code>hosting</code>, <code>is_tty</code>, <code>is_container</code>, <code>node_env</code> and <code>package_manager</code>. These are flags and category labels, not values read from your machine.
+              <strong>Coarse environment labels</strong>: <code>ci</code>, <code>ci_provider</code>, <code>env_class</code>, <code>hosting</code>, <code>is_tty</code>, <code>is_container</code>, <code>node_env</code> and <code>package_manager</code>. These are flags and category labels, not values read from your machine.
             </li>
             <li>
-              <strong>Session</strong> — a random per-process session id, so events from one run can be grouped.
+              <strong>Session</strong>: a random per-process session id, so events from one run can be grouped.
             </li>
             <li>
-              <strong>Anonymous install profile</strong> — an anonymous person profile keyed by an install id, which is a one-way hash of the hostname and working directory (the raw values are never sent). The profile records the first and last <code>env_class</code>, package, version, runtime and OS seen for that install.
+              <strong>Anonymous install profile</strong>: an anonymous person profile keyed by an install id, which is a one-way hash of the hostname and working directory (the raw values are never sent). The profile records the first and last <code>env_class</code>, package, version, runtime and OS seen for that install.
             </li>
             <li>
-              <strong>Errors</strong> — error events carry only an error code, never a message or stack trace.
+              <strong>Errors</strong>: error events carry only an error code, never a message or stack trace.
             </li>
           </ul>
           <p>
@@ -84,22 +84,27 @@ export default function PrivacyPage() {
           <p>The site at <code>ahtml.dev</code> processes the following data:</p>
           <ul style={{ paddingLeft: 24, lineHeight: 1.7 }}>
             <li>
-              <strong>Server logs</strong> — IP, user-agent, requested URL, timestamp. Retained 30 days for security and abuse prevention.
+              <strong>Server logs</strong>: IP, user-agent, requested URL, timestamp. Retained 30 days for security and abuse prevention.
             </li>
             <li>
-              <strong>Cookieless analytics (PostHog, EU Cloud)</strong> — page views, clicks, referrer, device and browser, page-load performance (Core Web Vitals) and click heatmaps. It sets no cookies and stores nothing in your browser (in-memory only, gone when you close or reload the page), so there is no consent banner. Because nothing is stored, a reload or a new visit counts as a new anonymous visitor. PostHog derives approximate location (country/city) from your IP address at ingestion; IP addresses are discarded and not stored. No session recordings, no person profiles, and we honour your browser&apos;s Do Not Track setting. Requests go through <code>ahtml.dev/ingest</code>, a proxy on our own domain.
+              <strong>Cookieless analytics (PostHog, EU Cloud)</strong>: page views, clicks, referrer, device and browser, page-load speed, and the UTM source if the link you followed has one. It sets no cookies and uses no browser storage, so there is no consent banner. Daily unique visitors are counted on the server, from an anonymous ID mixed with a salt that changes every day, so a visit today cannot be linked to a visit tomorrow. PostHog derives approximate location (country/city) from your IP address at ingestion; IP addresses are discarded and not stored. We honour your browser&apos;s Do Not Track setting. Requests go through <code>ahtml.dibbayajyoti.com/ingest</code>, a proxy on our own domain.
             </li>
             <li>
-              <strong>Vercel Web Analytics and Speed Insights</strong> — aggregate page-view counts and Core Web Vitals from our host, Vercel. Both are cookieless and do not track you across sites.
+              <strong>Cloudflare</strong>: the site is hosted on Cloudflare Workers, so Cloudflare handles each request and sees your IP address and request details to deliver the page and block abuse.
             </li>
             <li>
-              <strong>Waitlist form</strong> — if you submit your email at <code>/api/waitlist</code>, we store the email address only, to notify you when v1.0 ships. You can request deletion at any time by emailing{' '}
+              <strong>Waitlist form</strong>: if you submit your email at <code>/api/waitlist</code>, we store the email address only, to notify you when v1.0 ships. You can request deletion at any time by emailing{' '}
               <a href="mailto:rdibbayajyoti@gmail.com">rdibbayajyoti@gmail.com</a>.
             </li>
             <li>
-              <strong>GitHub link-outs</strong> — clicking a GitHub link sends you to github.com, which has its own privacy policy. We do not pass identifiers across.
+              <strong>GitHub link-outs</strong>: clicking a GitHub link sends you to github.com, which has its own privacy policy. We do not pass identifiers across.
             </li>
           </ul>
+
+          <h2 style={{ fontSize: 32, marginTop: 64, marginBottom: 16 }}>Visitor counter</h2>
+          <p>
+            The footer shows how many people are viewing the site now and how many unique visitors it has had. To do this, a random ID is stored in your browser (<code>localStorage</code>) so we can count unique daily visitors and people viewing now. No IP addresses or personal data are stored. Counts are kept in Upstash (production). Bots and crawlers are not counted.
+          </p>
 
           <h2 style={{ fontSize: 32, marginTop: 64, marginBottom: 16 }}>What we never do</h2>
           <ul style={{ paddingLeft: 24, lineHeight: 1.7 }}>
@@ -133,7 +138,6 @@ export default function PrivacyPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

@@ -16,9 +16,9 @@ export const INTEGRATIONS: Record<string, Integration> = {
     framework: 'Next.js',
     pkg: '@ahtmljs/next',
     status: 'shipped',
-    title: 'AHTML for Next.js — drop-in agent endpoints',
+    title: 'AHTML for Next.js: drop-in agent endpoints',
     description:
-      'Install @ahtmljs/next and your existing Next.js 14/15 App Router app emits MCP, OpenAPI, JSON-LD, and llms.txt automatically. Three route handlers, three minutes, zero migration.',
+      'Install @ahtmljs/next and your existing Next.js 14/15 App Router app emits MCP, OpenAPI, and llms.txt automatically. Three route handlers, three minutes, zero migration.',
     install: 'npm install @ahtmljs/next @ahtmljs/schema',
     setup: `// app/.well-known/ahtml.json/route.ts
 import { createManifestRoute } from '@ahtmljs/next/manifest';
@@ -38,7 +38,7 @@ export const { GET } = createLlmsTxtRoute(() => ({ /* ... */ }), ahtmlConfig);`,
       'Works with App Router and Pages Router (App Router preferred).',
       'Edge runtime compatible.',
       'Auto-extracts from existing schema.org JSON-LD on most Shopify/WordPress storefronts.',
-      'This very site (ahtml.dev) dogfoods @ahtmljs/next — view /ahtml or /llms.txt to see live output.',
+      'This very site (ahtml.dev) dogfoods @ahtmljs/next, view /ahtml or /llms.txt to see live output.',
     ],
   },
 
@@ -47,7 +47,7 @@ export const { GET } = createLlmsTxtRoute(() => ({ /* ... */ }), ahtmlConfig);`,
     framework: 'Vite',
     pkg: '@ahtmljs/vite',
     status: 'shipped',
-    title: 'AHTML for Vite — single plugin, all endpoints',
+    title: 'AHTML for Vite: single plugin, all endpoints',
     description:
       'Add @ahtmljs/vite to your vite.config.ts and your SPA or SSR app exposes /ahtml, /llms.txt, /.well-known/ahtml.json, and an MCP descriptor with one plugin entry.',
     install: 'npm install @ahtmljs/vite @ahtmljs/schema',
@@ -66,7 +66,7 @@ export default defineConfig({
     notes: [
       'Works with vanilla Vite SPA, SvelteKit dev mode, Astro, and Solid Start.',
       'Dev-mode HMR refreshes the snapshot when your data file changes.',
-      'For prod, pair with your SSR/SSG host of choice — output is plain HTTP.',
+      'For prod, pair with your SSR/SSG host of choice, output is plain HTTP.',
     ],
   },
 
@@ -75,7 +75,7 @@ export default defineConfig({
     framework: 'SvelteKit',
     pkg: '@ahtmljs/vite',
     status: 'shipped',
-    title: 'AHTML for SvelteKit — endpoints via Vite plugin',
+    title: 'AHTML for SvelteKit: endpoints via Vite plugin',
     description:
       'SvelteKit ships on Vite, so @ahtmljs/vite handles all four endpoints with no SvelteKit-specific install. Two server endpoints, same as any Svelte route.',
     install: 'npm install @ahtmljs/vite @ahtmljs/schema',
@@ -101,7 +101,7 @@ export default {
     framework: 'Astro',
     pkg: '@ahtmljs/vite',
     status: 'roadmap',
-    title: 'AHTML for Astro — Vite plugin today, native integration v0.2',
+    title: 'AHTML for Astro: Vite plugin today, native integration v0.2',
     description:
       'Astro is on Vite, so @ahtmljs/vite works in content-heavy Astro sites today. A native @ahtmljs/astro integration with content-collection auto-extraction is on the v0.2 roadmap.',
     install: 'npm install @ahtmljs/vite @ahtmljs/schema',
@@ -126,7 +126,7 @@ export default defineConfig({
     framework: 'Remix / React Router 7',
     pkg: '@ahtmljs/agent',
     status: 'roadmap',
-    title: 'AHTML for Remix — route resources today, native plugin v0.2',
+    title: 'AHTML for Remix: route resources today, native plugin v0.2',
     description:
       'You can serve AHTML from Remix today using resource routes and @ahtmljs/agent. A native plugin that hooks into Remix loaders is on the v0.2 roadmap.',
     install: 'npm install @ahtmljs/agent @ahtmljs/schema',

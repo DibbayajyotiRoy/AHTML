@@ -67,9 +67,9 @@ export function homeSnapshot(siteUrl: string): Snapshot {
       type: 'document',
       title: 'AHTML — the HTML of the agent web',
       summary:
-        'Write your page once. AHTML emits MCP, OpenAPI, JSON-LD, llms.txt, and a typed semantic snapshot that uses 5-10× fewer tokens than HTML on lean pages, 50-100× on production-bloated pages. Drops into Next.js, Vite, SvelteKit. No migration.',
+        'Give AI agents a clean version of every page, actions they can call, and rules they must follow. One setup outputs MCP, OpenAPI, llms.txt and an A2A agent card. Free and open source.',
       language: 'en',
-      tags: ['ahtml', 'agent-web', 'mcp', 'llms-txt', 'jsonld', 'openapi'],
+      tags: ['ahtml', 'agent-web', 'mcp', 'llms-txt', 'openapi'],
       author: 'Dibbayajyoti Roy',
       published_at: '2026-05-12T00:00:00Z',
       canonical_url: siteUrl,
@@ -101,7 +101,7 @@ export function homeSnapshot(siteUrl: string): Snapshot {
         label: 'Run the benchmark locally',
         category: 'read',
         method: 'GET',
-        execute_url: 'https://github.com/DibbayajyotiRoy/AHTML/tree/main/examples/benchmark',
+        execute_url: 'https://github.com/DibbayajyotiRoy/AHTML/tree/main/benchmarks',
         cost: { category: 'free' },
       },
       {
@@ -109,7 +109,7 @@ export function homeSnapshot(siteUrl: string): Snapshot {
         label: 'View v0.1 spec',
         category: 'read',
         method: 'GET',
-        execute_url: '/spec',
+        execute_url: 'https://github.com/DibbayajyotiRoy/AHTML/blob/main/SPEC.md',
         cost: { category: 'free' },
       },
     )

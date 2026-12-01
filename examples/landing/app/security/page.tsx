@@ -1,19 +1,18 @@
 import type { Metadata } from 'next';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import { pageOg } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Security',
   description:
     'AHTML security policy: how to report vulnerabilities, threat model, supported versions, and hardening checklists for site operators and agent runtimes.',
   alternates: { canonical: '/security' },
+  openGraph: pageOg('/security', 'Security', 'AHTML security policy: how to report vulnerabilities, threat model, supported versions, and hardening checklists for site operators and agent runtimes.'),
 };
 
 export default function SecurityPage() {
   return (
     <>
-      <Header />
-      <main className="section tall">
+      <main id="main" className="section tall">
         <div className="container" style={{ maxWidth: '64ch' }}>
           <div className="eyebrow">Security</div>
           <h1 style={{ fontSize: 'clamp(40px, 6vw, 72px)' }}>Security policy.</h1>
@@ -117,7 +116,6 @@ export default function SecurityPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

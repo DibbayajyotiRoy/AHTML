@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import { pageOg, clip160, SITE_URL, ldJson } from '@/lib/site';
 import { COMPARISONS, COMPARISON_SLUGS } from '@/lib/comparisons';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -16,9 +15,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!c) return {};
   return {
     title: c.title,
-    description: c.description,
+    description: clip160(c.description),
     alternates: { canonical: `/vs/${slug}` },
-    openGraph: { title: c.title, description: c.description, type: 'article' },
+    openGraph: pageOg(`/vs/${slug}`, c.title, clip160(c.description), 'article'),
   };
 }
 
@@ -49,23 +48,37 @@ export default async function VsPage({ params }: Params) {
     ],
   };
 
+  const crumbs = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [['Home', SITE_URL], [c.title, `${SITE_URL}/vs/${slug}`]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+  };
+
   return (
     <>
-      <Header />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <main>
+      <main id="main">
         <section className="section tall">
-          <div className="container" style={{ maxWidth: '64ch' }}>
-            <div className="eyebrow">AHTML vs {c.competitor}</div>
-            <h1 style={{ fontSize: 'clamp(40px, 6vw, 80px)' }}>{c.title.replace(/^AHTML vs [^—]+— /, '')}</h1>
-            <p className="lede" style={{ marginTop: 32 }}>{c.oneLiner}</p>
-            <p style={{ marginTop: 24, color: 'var(--ink-2)' }}>{c.positioning}</p>
-            <div style={{ marginTop: 32, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <a className="btn" href="/#install">Install AHTML</a>
-              <a className="btn ghost" href={c.competitorUrl} rel="noopener noreferrer">
-                {c.competitor} →
-              </a>
+          <div className="container page-hero">
+            <div className="page-hero-main">
+              <div className="eyebrow">AHTML vs {c.competitor}</div>
+              <h1 className="page-h1">{c.title.replace(/^AHTML vs [^:]+: /, '')}</h1>
+              <p className="lede" style={{ marginTop: 28 }}>{c.oneLiner}</p>
+              <p style={{ marginTop: 20, color: 'var(--ink-2)' }}>{c.positioning}</p>
+              <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <a className="btn" href="/#install">Install AHTML</a>
+                <a className="btn ghost" href={c.competitorUrl} rel="noopener noreferrer">
+                  {c.competitor} &rarr;
+                </a>
+              </div>
             </div>
+            <aside className="page-hero-side">
+              <div className="ph-card ph-verdict">
+                <p className="ph-v-label">The short verdict</p>
+                <div className="ph-v-row"><h2>{c.competitor}</h2><p>{c.whenToUseThem[0]}</p></div>
+                <div className="ph-v-row ph-v-us"><h2>AHTML</h2><p>{c.whenToUseAhtml[0]}</p></div>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -136,7 +149,6 @@ export default async function VsPage({ params }: Params) {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

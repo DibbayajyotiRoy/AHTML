@@ -1,12 +1,19 @@
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import DogfoodStrip from '@/components/DogfoodStrip';
 import { DEMO_PRODUCTS, productSnapshot } from '@/lib/snapshots';
 import { toCompact } from '@ahtmljs/schema';
+import type { Metadata } from 'next';
+import { pageOg } from '@/lib/site';
 import { notFound } from 'next/navigation';
 
 export function generateStaticParams() {
   return DEMO_PRODUCTS.map((p) => ({ id: p.id }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const p = DEMO_PRODUCTS.find((x) => x.id === id);
+  if (!p) return {};
+  return { title: `${p.name} (demo store)`, description: p.description, alternates: { canonical: `/demo/products/${p.id}` }, openGraph: pageOg(`/demo/products/${p.id}`, `${p.name} (demo store)`, p.description) };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,11 +26,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <Header />
       <DogfoodStrip />
-      <main className="section">
+      <main id="main" className="section">
         <div className="container wide">
-          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 48 }}>
+          <div className="grid cols-2" style={{ gap: 48 }}>
             <article>
               <div className="kicker">Demo store · /demo/products/{product.id}</div>
               <h1 style={{ fontSize: 'clamp(40px, 5vw, 72px)', marginTop: 12 }}>{product.name}</h1>
@@ -56,9 +62,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             </article>
             <aside>
               <div className="kicker">Agent view · /ahtml/demo/products/{product.id}</div>
-              <h3 style={{ marginTop: 12, marginBottom: 16, fontFamily: 'var(--font-display)', fontSize: 24 }}>
+              <h2 style={{ marginTop: 12, marginBottom: 16, fontFamily: 'var(--font-display)', fontSize: 24 }}>
                 What the agent sees
-              </h3>
+              </h2>
               <pre className="code-block" style={{ fontSize: 12, lineHeight: 1.55 }}>
                 {compact}
               </pre>
@@ -89,7 +95,6 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

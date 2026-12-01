@@ -1,8 +1,7 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
 export const alt =
-  'AHTML — the HTML of the agent web. Typed entities and actions, emitted as MCP, OpenAPI, JSON-LD, and llms.txt from one source.';
+  'AHTML: make your site ready for AI agents. Clean pages, actions agents can call, and rules they must follow.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -23,20 +22,20 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: 'flex', fontSize: 28, letterSpacing: 4, opacity: 0.7 }}>
-          AHTML · v1.0.0 · MIT
+          AHTML · MIT
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div style={{ display: 'flex', fontSize: 84, fontWeight: 700, lineHeight: 1.05 }}>
-            The HTML of the agent web.
+            Make your site ready for AI agents.
           </div>
           <div style={{ display: 'flex', fontSize: 32, lineHeight: 1.4, opacity: 0.85, maxWidth: 980 }}>
-            One source emits MCP, OpenAPI 3.1, JSON-LD, llms.txt, RSL, and a
-            token-optimal snapshot. Browsers keep the same HTML.
+            Clean pages agents read in a fifth of the text, actions they can call, and rules they must follow.
           </div>
         </div>
         <div style={{ display: 'flex', gap: 48, fontSize: 26, opacity: 0.8 }}>
-          <span>5.6× fewer tokens than raw HTML</span>
-          <span>91% → 100% LLM extraction accuracy</span>
+          <span>5.3× less text</span>
+          <span>0 risky actions</span>
+          <span>Free and open source</span>
         </div>
       </div>
     ),

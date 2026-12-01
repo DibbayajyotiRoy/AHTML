@@ -1,39 +1,39 @@
 import type { Metadata } from 'next';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import { pageOg } from '@/lib/site';
+import { GITHUB_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Reach the AHTML team — bug reports, security disclosure, partnerships, and press.',
+  description: 'Reach the AHTML team: bug reports, security disclosure, partnerships, and press.',
   alternates: { canonical: '/contact' },
+  openGraph: pageOg('/contact', 'Contact', 'Reach the AHTML team: bug reports, security disclosure, partnerships, and press.'),
 };
 
 export default function ContactPage() {
   return (
     <>
-      <Header />
-      <main className="section tall">
+      <main id="main" className="section tall">
         <div className="container" style={{ maxWidth: '64ch' }}>
           <div className="eyebrow">Contact</div>
-          <h1 style={{ fontSize: 'clamp(40px, 6vw, 72px)' }}>Talk to us.</h1>
+          <h1 className="page-h1">Talk to us.</h1>
           <p className="lede" style={{ marginTop: 32 }}>
-            Pick the channel that fits — most things live on GitHub, but some
+            Pick the channel that fits. Most things live on GitHub, but some
             things need a private inbox.
           </p>
 
           <div className="grid cols-2" style={{ marginTop: 64, gap: 32 }}>
             <div>
-              <h3>General questions</h3>
+              <h2 className="h-card">General questions</h2>
               <p style={{ marginTop: 8, color: 'var(--ink-2)' }}>
-                Open a discussion on GitHub — the team and contributors hang
-                out there.
+                Open an issue on GitHub with your question. The team and
+                contributors read them.
               </p>
-              <a className="btn" href="https://github.com/DibbayajyotiRoy/AHTML/discussions" rel="noopener noreferrer">
-                Open a discussion
+              <a className="btn" href={`${GITHUB_URL}/issues`} rel="noopener noreferrer">
+                Open an issue
               </a>
             </div>
             <div>
-              <h3>Bug reports</h3>
+              <h2 className="h-card">Bug reports</h2>
               <p style={{ marginTop: 8, color: 'var(--ink-2)' }}>
                 File an issue with a minimal repro. We triage within a week.
               </p>
@@ -42,7 +42,7 @@ export default function ContactPage() {
               </a>
             </div>
             <div>
-              <h3>Security disclosure</h3>
+              <h2 className="h-card">Security disclosure</h2>
               <p style={{ marginTop: 8, color: 'var(--ink-2)' }}>
                 Do not open a public issue. Email{' '}
                 <a href="mailto:rdibbayajyoti@gmail.com">rdibbayajyoti@gmail.com</a>. See{' '}
@@ -50,7 +50,7 @@ export default function ContactPage() {
               </p>
             </div>
             <div>
-              <h3>Partnerships &amp; press</h3>
+              <h2 className="h-card">Partnerships &amp; press</h2>
               <p style={{ marginTop: 8, color: 'var(--ink-2)' }}>
                 Email{' '}
                 <a href="mailto:rdibbayajyoti@gmail.com">rdibbayajyoti@gmail.com</a>{' '}
@@ -73,7 +73,6 @@ export default function ContactPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

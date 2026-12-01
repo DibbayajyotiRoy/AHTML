@@ -20,6 +20,7 @@
       "@ahtmljs/schema": ["../../packages/schema/dist/index.d.ts"],
       "@ahtmljs/next": ["../../packages/next/dist/index.d.ts"],
       "@ahtmljs/next/handler": ["../../packages/next/dist/handler.d.ts"],
+      "@ahtmljs/next/a2a": ["../../packages/next/dist/a2a.d.ts"],
       "@ahtmljs/next/well-known": ["../../packages/next/dist/well-known.d.ts"],
       "@ahtmljs/next/llms-txt": ["../../packages/next/dist/llms-txt.d.ts"],
       "@ahtmljs/next/mcp": ["../../packages/next/dist/mcp.d.ts"],

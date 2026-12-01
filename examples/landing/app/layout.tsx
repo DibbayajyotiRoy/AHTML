@@ -1,82 +1,35 @@
 import type { Metadata } from 'next';
-import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import AnalyticsBridge from '@/components/AnalyticsBridge';
+import CloudflareAnalytics from '@/components/CloudflareAnalytics';
+import { SITE_URL, GITHUB_URL, NPM_URL, SITE_DESCRIPTION, CREATOR, PERSON_ID, SOFTWARE_ID, ldJson } from '@/lib/site';
 import './globals.css';
 
-const SITE_URL = process.env.SITE_URL ?? 'https://ahtml.dev';
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--inter',
-  display: 'swap',
-});
-const grotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--grotesk',
-  display: 'swap',
-});
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--jetbrains',
-  display: 'swap',
-});
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap', axes: ['opsz'] });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jbmono', display: 'swap', weight: ['400', '500', '700'] });
 
 export const metadata: Metadata = {
-  title: {
-    default: 'AHTML — the HTML of the agent web',
-    template: '%s — AHTML',
-  },
-  description:
-    'AHTML makes any website agent-readable: typed entities and typed actions emitted as MCP, OpenAPI 3.1, JSON-LD, and llms.txt from one source — measured 5.6× fewer tokens than raw HTML and 91%→100% LLM extraction accuracy. Zero migration.',
+  title: { default: 'AHTML: make your site ready for AI agents', template: '%s | AHTML' },
+  description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
   applicationName: 'AHTML',
-  authors: [{ name: 'Dibbayajyoti Roy', url: 'https://dibbayajyoti.com/about' }],
-  creator: 'Dibbayajyoti Roy',
-  publisher: 'AHTML',
-  keywords: [
-    'AHTML',
-    'agent web',
-    'agent-readable web',
-    'AI agent web standard',
-    'MCP',
-    'Model Context Protocol',
-    'MCP server for existing site',
-    'llms.txt',
-    'llms.txt alternative',
-    'JSON-LD',
-    'OpenAPI',
-    'AI agents',
-    'machine-readable HTML',
-    'web content for LLMs',
-    'Next.js plugin',
-    'Vite plugin',
-    'SvelteKit plugin',
-    'Hono adapter',
-    'schema.org for AI',
-    'token-efficient HTML alternative',
-    'AI-readable site',
-  ],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-  },
+  authors: [{ name: CREATOR.name, url: CREATOR.about }],
+  creator: CREATOR.name,
+  publisher: CREATOR.name,
+  keywords: ['agent-readable web', 'AHTML', 'AI agents', 'MCP', 'OpenAPI', 'llms.txt', 'GEO', 'AEO', 'AI search', 'agent SDK'],
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   openGraph: {
-    title: 'AHTML — the HTML of the agent web',
-    description:
-      '5.6× fewer tokens than raw HTML, 91%→100% LLM extraction accuracy. MCP, OpenAPI, JSON-LD, and llms.txt from one source. Zero migration.',
+    title: 'AHTML: make your site ready for AI agents',
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: 'AHTML',
     type: 'website',
     locale: 'en_US',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'AHTML — the HTML of the agent web',
-    description:
-      '5.6× fewer tokens than raw HTML, 91%→100% LLM extraction accuracy. MCP, OpenAPI, JSON-LD, and llms.txt from one source. Zero migration.',
-  },
+  twitter: { card: 'summary_large_image', title: 'AHTML: make your site ready for AI agents', description: SITE_DESCRIPTION },
   alternates: {
     canonical: '/',
     types: {
@@ -87,91 +40,38 @@ export const metadata: Metadata = {
       'text/markdown': '/llms.txt',
     },
   },
-  other: {
-    'x-ahtml-version': '1.0.0',
-  },
 };
 
-const softwareJsonLd = {
+const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'AHTML',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Cross-platform',
-  description:
-    'AHTML is an open-source (MIT) snapshot format with TypeScript and Python toolkits that lets any website publish an agent-readable, token-efficient view of each page — typed entities plus typed actions with explicit cost, reversibility, auth, and side-effects — and auto-emit MCP, OpenAPI 3.1, JSON-LD, llms.txt, RSL, and Markdown from that single source, while browsers keep the same HTML.',
-  url: SITE_URL,
-  downloadUrl: 'https://www.npmjs.com/package/@ahtmljs/next',
-  softwareVersion: '1.0.0',
-  license: 'https://opensource.org/licenses/MIT',
-  author: { '@type': 'Person', name: 'Dibbayajyoti Roy', url: 'https://dibbayajyoti.com/about' },
-  creator: { '@type': 'Person', name: 'Dibbayajyoti Roy', url: 'https://dibbayajyoti.com/about' },
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  codeRepository: 'https://github.com/DibbayajyotiRoy/AHTML',
-  programmingLanguage: ['TypeScript', 'JavaScript'],
-  sameAs: [
-    'https://dibbayajyoti.com/projects/ahtml',
-    'https://dibbayajyoti.com',
-    'https://github.com/DibbayajyotiRoy/AHTML',
-    'https://www.npmjs.com/org/ahtmljs',
-  ],
-};
-
-const sourceCodeJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareSourceCode',
-  name: 'AHTML',
-  description:
-    'Monorepo for AHTML: nine MIT-licensed npm packages under the @ahtmljs scope (schema, next, vite, hono, agent, langchain, cli, kv, webmcp) that make websites agent-readable and emit MCP, OpenAPI 3.1, JSON-LD, llms.txt, RSL, and Markdown from one source.',
-  codeRepository: 'https://github.com/DibbayajyotiRoy/AHTML',
-  programmingLanguage: ['TypeScript', 'JavaScript'],
-  runtimePlatform: 'Node.js 18+',
-  license: 'https://opensource.org/licenses/MIT',
-  version: '1.0.0',
-  author: { '@type': 'Person', name: 'Dibbayajyoti Roy', url: 'https://dibbayajyoti.com/about' },
-};
-
-const orgJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'AHTML',
-  url: SITE_URL,
-  logo: `${SITE_URL}/opengraph-image`,
-  founder: { '@type': 'Person', name: 'Dibbayajyoti Roy', url: 'https://dibbayajyoti.com/about' },
-  sameAs: [
-    'https://dibbayajyoti.com/projects/ahtml',
-    'https://dibbayajyoti.com',
-    'https://github.com/DibbayajyotiRoy/AHTML',
-    'https://www.npmjs.com/org/ahtmljs',
+  '@graph': [
+    { '@type': 'Person', '@id': PERSON_ID, name: CREATOR.name, url: CREATOR.site, sameAs: [CREATOR.github, CREATOR.about] },
+    {
+      '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: 'AHTML', description: SITE_DESCRIPTION,
+      inLanguage: 'en', author: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID },
+    },
+    {
+      '@type': ['SoftwareApplication', 'SoftwareSourceCode'], '@id': SOFTWARE_ID, name: 'AHTML', url: SITE_URL,
+      description: SITE_DESCRIPTION, codeRepository: GITHUB_URL, programmingLanguage: ['TypeScript', 'Python'],
+      license: 'https://opensource.org/licenses/MIT', applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Cross-platform', downloadUrl: 'https://www.npmjs.com/package/@ahtmljs/next',
+      author: { '@id': PERSON_ID }, creator: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID },
+      sameAs: [GITHUB_URL, NPM_URL], offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
-      <head>
-        <link rel="alternate" type="application/ahtml+text" href="/ahtml" />
-        <link rel="alternate" type="application/ahtml+json" href="/ahtml?fmt=json" />
-        <link rel="alternate" type="application/mcp+json" href="/ahtml/mcp.json" />
-        <link rel="alternate" type="application/openapi+json" href="/ahtml/openapi.json" />
-        <link rel="alternate" type="text/markdown" href="/llms.txt" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(sourceCodeJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
-        />
-      </head>
+    <html lang="en" className={`${bricolage.variable} ${inter.variable} ${mono.variable}`}>
       <body>
+        <a className="skip-link" href="#main">Skip to content</a>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
+        <Header />
         {children}
-        <Analytics />
-        <SpeedInsights />
+        <Footer />
+        <AnalyticsBridge />
+        <CloudflareAnalytics />
       </body>
     </html>
   );

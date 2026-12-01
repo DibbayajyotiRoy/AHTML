@@ -1,0 +1,9 @@
+Below is a representation of a web page. Use ONLY this representation.
+
+<representation>
+{{representation}}
+</representation>
+
+Question: {{question}}
+
+If the representation does not contain the information needed to answer, reply exactly UNKNOWN. Do not guess and do not rely on outside knowledge. Otherwise reply with the answer only, no explanation.

@@ -9,12 +9,12 @@
     "subfolder": "packages/cli"
   },
   "websiteUrl": "https://github.com/DibbayajyotiRoy/AHTML",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@ahtmljs/cli",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "transport": {
         "type": "stdio"
       },

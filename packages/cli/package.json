@@ -1,6 +1,6 @@
 {
   "name": "@ahtmljs/cli",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "AHTML auditor CLI — npx @ahtmljs/cli doctor <url> walks the AHTML discovery chain (.well-known + /ahtml + /llms.txt + /ahtml/mcp.json + /ahtml/openapi.json) on a live site and reports what's well-formed, what's missing, and what AI clients can already consume.",
   "type": "module",
   "main": "./dist/cli.js",
@@ -55,9 +55,9 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@ahtmljs/schema": "1.1.2",
-    "@ahtmljs/agent": "1.1.2",
-    "@ahtmljs/extract": "0.1.2",
+    "@ahtmljs/schema": "1.1.3",
+    "@ahtmljs/agent": "1.1.3",
+    "@ahtmljs/extract": "0.1.3",
     "@scarf/scarf": "^1.4.0"
   },
   "exports": {

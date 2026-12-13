@@ -52,6 +52,7 @@ import {
   snapshotsToOpenApi,
   buildLlmsTxt,
   createA2AHandler,
+  createMcpHandler,
   chooseFormat,
   trace,
   track,
@@ -154,6 +155,21 @@ export interface AHTMLHonoConfig {
   a2a?: boolean;
   /** Executes confirmed/safe actions called over A2A. Omit to stay dry-run only. */
   a2aInvoke?: (actionId: string, input: unknown) => Promise<unknown>;
+  /**
+   * Serve the native MCP server (Streamable HTTP JSON-RPC, protocol 2026-07-28 and
+   * the 2025-06-18 / 2025-11-25 handshakes) at `POST /ahtml/mcp-server`. Defaults to
+   * true; set it to `true` explicitly to also advertise it as `endpoints.mcp_server`
+   * in `/.well-known/ahtml.json` (left off by default so the manifest stays
+   * byte-identical across adapters). One tool per action of every declared route,
+   * plus `read_snapshot`. Safe by default: without `mcpInvoke` every action is
+   * dry-run only; priced / irreversible / confirmation-required ones additionally
+   * need explicit confirmation (MCP elicitation, or `confirm: true`).
+   */
+  mcpServer?: boolean;
+  /** Executes confirmed/safe actions called over MCP. Omit to stay dry-run only. */
+  mcpInvoke?: (actionId: string, input: unknown) => Promise<unknown>;
+  /** Extra browser origins allowed to call the MCP endpoint (same-origin is always allowed; `'*'` = any). */
+  mcpAllowedOrigins?: string[];
 }
 
 /**
@@ -169,6 +185,7 @@ export interface AHTMLHonoConfig {
  *   GET  /llms.txt             plaintext routes catalog
  *   GET  /.well-known/agent-card.json   A2A Agent Card (when `a2a !== false`)
  *   POST /ahtml/a2a            A2A JSON-RPC (SendMessage / message/send, GetTask / tasks/get)
+ *   POST /ahtml/mcp-server     MCP Streamable HTTP server (when `mcpServer !== false`); GET answers 405
  *
  * The same `app` instance is returned for chaining.
  */
@@ -213,7 +230,7 @@ export function mountAHTML(app: HonoAppLike, config: AHTMLHonoConfig): HonoAppLi
 
   // A2A bridge — also before the wildcard so /ahtml/a2a isn't read as a snapshot path.
   if (config.a2a !== false) {
-    const a2a = createA2AHandler((req) => a2aSnapshot(config, req), {
+    const a2a = createA2AHandler((req) => siteSnapshot(config, req), {
       url: `${config.site.replace(/\/$/, '')}/ahtml/a2a`,
       invoke: config.a2aInvoke,
     });
@@ -224,6 +241,21 @@ export function mountAHTML(app: HonoAppLike, config: AHTMLHonoConfig): HonoAppLi
     };
     app.get('/.well-known/agent-card.json', a2aRoute);
     (app.post ?? app.all)?.call(app, '/ahtml/a2a', a2aRoute);
+  }
+
+  // Native MCP server — also before the wildcard so /ahtml/mcp-server isn't read as a snapshot path.
+  if (config.mcpServer !== false) {
+    const mcp = createMcpHandler((req) => siteSnapshot(config, req), {
+      invoke: config.mcpInvoke,
+      allowedOrigins: config.mcpAllowedOrigins,
+    });
+    const mcpRoute: HonoHandler = async (c) => {
+      const req = toRequest(c);
+      const decision = enforcePolicy(req, config);
+      return decision.deny ? decision.response : mcp(req);
+    };
+    app.get('/ahtml/mcp-server', mcpRoute); // 405 + Allow: POST (no standalone SSE stream)
+    (app.post ?? app.all)?.call(app, '/ahtml/mcp-server', mcpRoute);
   }
 
   app.get('/ahtml/*', snapshotHandler);
@@ -254,6 +286,7 @@ export function mountAHTML(app: HonoAppLike, config: AHTMLHonoConfig): HonoAppLi
       emit_mcp: config.emit_mcp,
       emit_openapi: config.emit_openapi,
       emit_a2a: config.a2a === true, // default-on route is NOT advertised: keeps the manifest byte-equal across adapters
+      emit_mcp_server: config.mcpServer === true, // same opt-in rule as emit_a2a
     });
     return jsonResponse(manifest, {
       'cache-control': 'public, max-age=300, must-revalidate',
@@ -560,14 +593,15 @@ async function collectSnapshots(
 }
 
 /**
- * One snapshot for the A2A agent: the first catalog snapshot (home by
- * convention) re-addressed to the site origin, carrying every distinct
- * action id across all declared routes (first one wins on id clashes).
+ * One snapshot for the A2A agent and the MCP server: the first catalog
+ * snapshot (home by convention) re-addressed to the site origin, carrying
+ * every distinct action id across all declared routes (first one wins on id
+ * clashes).
  */
-async function a2aSnapshot(config: AHTMLHonoConfig, req: Request): Promise<Snapshot> {
+async function siteSnapshot(config: AHTMLHonoConfig, req: Request): Promise<Snapshot> {
   const snaps = await collectSnapshots(config, req);
   const root = snaps[0] ?? (await config.snapshotBuilder([], req));
-  if (!root) throw new Error('no snapshot available for the A2A agent card');
+  if (!root) throw new Error('no snapshot available for the A2A agent / MCP server');
   const seen = new Set<string>();
   const actions = [root, ...snaps.slice(1)]
     .flatMap((s) => s.actions)

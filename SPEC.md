@@ -413,6 +413,7 @@ Inline compressions:
 - `Rating` → `"4.7 (1284)"`
 - `Cost` → `"1999 USD purchase"` (amount + currency + category)
 - `Reversibility` → `"P30D full_refund"` or `"no"`
+- `ContentSignals` → `"search=allowed ai_input=allowed ai_train=denied"` (only the signals that are set)
 
 Example:
 
@@ -444,6 +445,31 @@ Example:
   side_effects: charge_card, email_buyer, decrement_stock
   confirmation: required
 ```
+
+Block bodies are open-ended: a parser ignores any `key: value` line it does
+not know. New fields join the format this way, so text from a newer
+serializer still parses on an older parser (the older parser skips the new
+line). Such lines carry data the one-line forms cannot (`content_signals:`,
+`reversible_policy:`) or that older serializers dropped (`source:`, `via:`):
+
+- `content_signals:` in `@policy` — `policy.content_signals`, written after
+  `caching`. Absent when the policy sets no signal.
+- `reversible_policy:` in an action — `reversible.policy`, for the two shapes
+  the one-line `reversible:` value cannot hold: `reversible: no` followed by
+  the policy (irreversible with a stated policy such as `final_sale`), and
+  `reversible: yes` followed by the policy (a policy with no window). The
+  one-line forms `P30D` and `P30D full_refund` are unchanged. Text written
+  before this line existed still parses exactly as before, so a lone token
+  after `reversible:` (for example `reversible: store_credit`) is read as a
+  window.
+
+- `source:` and `via:` in `@provenance` — `provenance.source`
+  (`extracted` | `authoritative`) and `provenance.via` (`ahtml` | `markdown` |
+  `llms_txt` | `jsonld` | `ucp`), written after `fetched_via`. Absent when the
+  snapshot sets neither.
+
+A snapshot that uses none of `content_signals`, those two reversibility
+shapes, or `source:`/`via:` serializes byte-for-byte as it did before.
 
 ## 10. Discovery
 

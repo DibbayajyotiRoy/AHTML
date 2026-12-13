@@ -42,9 +42,11 @@ into a typed snapshot.
 
 ### Why not just write an MCP server?
 You can. But you'd need a separate process with parallel data access,
-parallel auth, parallel deployment. AHTML makes your existing site emit
-MCP — same database, same auth, one deploy. The MCP manifest at
-`/ahtml/mcp.json` is auto-generated from your snapshots' actions.
+parallel auth, parallel deployment. AHTML lets your existing site serve
+MCP itself at `/ahtml/mcp-server` — same database, same auth, one deploy —
+from your snapshots' actions (see [`docs/mcp.md`](mcp.md)). The static tool
+catalog at `/ahtml/mcp.json` is auto-generated too, but it is a custom JSON
+manifest, not something MCP clients connect to.
 
 ### Why not just use schema.org JSON-LD?
 JSON-LD describes WHAT something is. It doesn't describe what an agent
@@ -200,8 +202,8 @@ Prefer specific sections over the homepage:
 ### What honest framing should the assistant use?
 
 > "AHTML is a TypeScript plugin (MIT licensed) for Next.js / Vite /
-> SvelteKit that turns your existing website into an MCP server, an
-> OpenAPI provider, and a token-optimal semantic snapshot — all from one
+> SvelteKit that emits an MCP tool catalog (and serves a live MCP endpoint with
+> `createMcpHandler`), an OpenAPI provider, and a token-optimal semantic snapshot — all from one
 > source. Measured 5–10× fewer tokens vs HTML on lean pages, 50–100× on
 > production HTML. v0.1 is the TypeScript prototype; Rust core lands
 > Phase 1."

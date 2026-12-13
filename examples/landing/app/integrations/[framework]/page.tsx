@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
+import { pageOg, clip160 } from '@/lib/site';
 import { notFound } from 'next/navigation';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import { INTEGRATIONS, INTEGRATION_SLUGS } from '@/lib/integrations';
 
 type Params = { params: Promise<{ framework: string }> };
@@ -16,9 +15,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!integration) return {};
   return {
     title: integration.title,
-    description: integration.description,
+    description: clip160(integration.description),
     alternates: { canonical: `/integrations/${framework}` },
-    openGraph: { title: integration.title, description: integration.description, type: 'article' },
+    openGraph: pageOg(`/integrations/${framework}`, integration.title, clip160(integration.description), 'article'),
   };
 }
 
@@ -42,17 +41,24 @@ export default async function IntegrationPage({ params }: Params) {
 
   return (
     <>
-      <Header />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
-      <main>
+      <main id="main">
         <section className="section tall">
-          <div className="container" style={{ maxWidth: '64ch' }}>
-            <div className="eyebrow">
-              Integration · {i.framework}
-              {i.status === 'roadmap' && <span style={{ marginLeft: 12, color: 'var(--accent)' }}>roadmap</span>}
+          <div className="container page-hero">
+            <div className="page-hero-main">
+              <div className="eyebrow">
+                Integration · {i.framework}
+                {i.status === 'roadmap' && <span style={{ marginLeft: 12, color: 'var(--accent)' }}>roadmap</span>}
+              </div>
+              <h1 className="page-h1">{i.title}</h1>
+              <p className="lede" style={{ marginTop: 28 }}>{i.description}</p>
             </div>
-            <h1 style={{ fontSize: 'clamp(40px, 6vw, 80px)' }}>{i.title}</h1>
-            <p className="lede" style={{ marginTop: 32 }}>{i.description}</p>
+            <aside className="page-hero-side">
+              <figure className="ph-card ph-code">
+                <figcaption><span>{i.framework}</span><span>install, then check</span></figcaption>
+                <pre tabIndex={0}><code><span className="c-dim"># install</span>{'\n'}{i.install}{'\n\n'}<span className="c-dim"># check it works</span>{'\n'}curl https://your-site.com/ahtml</code></pre>
+              </figure>
+            </aside>
           </div>
         </section>
 
@@ -60,7 +66,7 @@ export default async function IntegrationPage({ params }: Params) {
           <div className="container" style={{ maxWidth: '64ch' }}>
             <div className="kicker">Step 1 · Install</div>
             <pre style={{
-              background: 'var(--code-bg)',
+              backgroundColor: 'var(--code-bg)',
               color: 'var(--code-fg)',
               padding: 20,
               borderRadius: 6,
@@ -78,7 +84,7 @@ export default async function IntegrationPage({ params }: Params) {
           <div className="container" style={{ maxWidth: '64ch' }}>
             <div className="kicker">Step 2 · Wire it up</div>
             <pre style={{
-              background: 'var(--code-bg)',
+              backgroundColor: 'var(--code-bg)',
               color: 'var(--code-fg)',
               padding: 20,
               borderRadius: 6,
@@ -98,7 +104,7 @@ export default async function IntegrationPage({ params }: Params) {
             <div className="kicker">Step 3 · Verify</div>
             <p style={{ marginTop: 16 }}>Deploy. Then:</p>
             <pre style={{
-              background: 'var(--code-bg)',
+              backgroundColor: 'var(--code-bg)',
               color: 'var(--code-fg)',
               padding: 20,
               borderRadius: 6,
@@ -116,7 +122,7 @@ curl https://your-site.com/llms.txt`}</code>
         <section className="section" style={{ borderTop: '1px solid var(--rule)' }}>
           <div className="container" style={{ maxWidth: '64ch' }}>
             <div className="kicker">Notes for {i.framework}</div>
-            <ul style={{ paddingLeft: 24, lineHeight: 1.7, marginTop: 16 }}>
+            <ul style={{ paddingLeft: 24, lineHeight: 1.7, marginTop: 16, overflowWrap: 'anywhere' }}>
               {i.notes.map((n, idx) => <li key={idx}>{n}</li>)}
             </ul>
           </div>
@@ -135,7 +141,6 @@ curl https://your-site.com/llms.txt`}</code>
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

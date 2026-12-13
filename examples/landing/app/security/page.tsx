@@ -1,19 +1,18 @@
 import type { Metadata } from 'next';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import { pageOg } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Security',
   description:
     'AHTML security policy: how to report vulnerabilities, threat model, supported versions, and hardening checklists for site operators and agent runtimes.',
   alternates: { canonical: '/security' },
+  openGraph: pageOg('/security', 'Security', 'AHTML security policy: how to report vulnerabilities, threat model, supported versions, and hardening checklists for site operators and agent runtimes.'),
 };
 
 export default function SecurityPage() {
   return (
     <>
-      <Header />
-      <main className="section tall">
+      <main id="main" className="section tall">
         <div className="container" style={{ maxWidth: '64ch' }}>
           <div className="eyebrow">Security</div>
           <h1 style={{ fontSize: 'clamp(40px, 6vw, 72px)' }}>Security policy.</h1>
@@ -45,7 +44,7 @@ export default function SecurityPage() {
             </thead>
             <tbody>
               <tr><td>v0.1.x</td><td>active</td></tr>
-              <tr><td>&lt; v0.1</td><td>—</td></tr>
+              <tr><td>&lt; v0.1</td><td>not supported</td></tr>
             </tbody>
           </table>
           <p style={{ marginTop: 16, color: 'var(--ink-3)', fontSize: 14 }}>
@@ -79,9 +78,9 @@ export default function SecurityPage() {
           <h3 style={{ marginTop: 32, marginBottom: 12 }}>Out of scope</h3>
           <p>Concerns of your existing stack, not AHTML: prompt injection of the agent, auth/authz, CSRF on action endpoints, SQLi/XSS in your app, and compromise of the agent&apos;s identity material.</p>
 
-          <h2 style={{ fontSize: 32, marginTop: 64, marginBottom: 16 }}>Hardening checklist — site operators</h2>
+          <h2 style={{ fontSize: 32, marginTop: 64, marginBottom: 16 }}>Hardening checklist for site operators</h2>
           <ul style={{ paddingLeft: 24, lineHeight: 1.7 }}>
-            <li>Set <code>policy.agents_welcome: false</code> if you want zero agent traffic — or simply don&apos;t install the plugin.</li>
+            <li>Set <code>policy.agents_welcome: false</code> if you want zero agent traffic, or simply don&apos;t install the plugin.</li>
             <li>Set <code>policy.rate_limit</code> to a value your origin can serve. Default <code>300/min</code> is sane.</li>
             <li>Set <code>policy.contact</code> to a monitored channel.</li>
             <li>For action endpoints, require <code>auth: &apos;required&apos;</code>.</li>
@@ -91,7 +90,7 @@ export default function SecurityPage() {
             <li>v0.2: sign snapshots against a <code>did:web</code> identity at your domain.</li>
           </ul>
 
-          <h2 style={{ fontSize: 32, marginTop: 64, marginBottom: 16 }}>Hardening checklist — agent runtimes</h2>
+          <h2 style={{ fontSize: 32, marginTop: 64, marginBottom: 16 }}>Hardening checklist for agent runtimes</h2>
           <ul style={{ paddingLeft: 24, lineHeight: 1.7 }}>
             <li>Honor <code>confirmation: &apos;required&apos;</code>. Don&apos;t fire without explicit user consent.</li>
             <li>Honor <code>reversible: &#123; reversible: false &#125;</code>. Treat as <code>confirmation: required</code>.</li>
@@ -117,7 +116,6 @@ export default function SecurityPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

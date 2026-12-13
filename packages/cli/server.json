@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DibbayajyotiRoy/ahtml",
+  "title": "AHTML",
+  "description": "Turn any website into MCP tools: typed page snapshots, actions and site policy for AI agents.",
+  "repository": {
+    "url": "https://github.com/DibbayajyotiRoy/AHTML",
+    "source": "github",
+    "subfolder": "packages/cli"
+  },
+  "websiteUrl": "https://github.com/DibbayajyotiRoy/AHTML",
+  "version": "1.1.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@ahtmljs/cli",
+      "version": "1.1.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        },
+        {
+          "type": "positional",
+          "valueHint": "url",
+          "description": "Site to expose as MCP tools, e.g. https://shop.example.com",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

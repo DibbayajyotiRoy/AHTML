@@ -1,0 +1,27 @@
+1
+00:00:00,400 --> 00:00:02,850
+Here's a website, the way a person sees it.
+
+2
+00:00:03,400 --> 00:00:05,500
+Now what an AI agent reads.
+
+3
+00:00:05,500 --> 00:00:07,700
+Same facts, in a fifth of the text.
+
+4
+00:00:08,500 --> 00:00:11,000
+Every button becomes an action it can call,
+
+5
+00:00:11,000 --> 00:00:13,600
+with rules checked before anything risky runs.
+
+6
+00:00:15,200 --> 00:00:17,800
+Make your site ready for AI agents.
+
+7
+00:00:17,800 --> 00:00:20,500
+AHTML. Free, and open source.

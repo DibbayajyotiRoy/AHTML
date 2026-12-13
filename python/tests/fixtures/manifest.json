@@ -3,5 +3,8 @@
   "document",
   "empty",
   "unicode",
-  "mixed_entities"
+  "mixed_entities",
+  "policy_content_signals",
+  "reversibility_forms",
+  "extracted_universal"
 ]

@@ -10,7 +10,10 @@
 import type { AHTMLConfig } from '@ahtmljs/next';
 
 export const ahtmlConfig: AHTMLConfig = {
-  site: process.env.SITE_URL ?? 'https://github.com/DibbayajyotiRoy/AHTML',
+  // Empty = the well-known and llms.txt routes use the origin that served the request
+  // (prod, preview deployments and local `next start` all stay self-consistent).
+  // Set SITE_URL only to pin one canonical origin. Never default this to the GitHub repo URL.
+  site: process.env.SITE_URL ?? '',
   default_ttl: 600,
   policy: {
     agents_welcome: true,

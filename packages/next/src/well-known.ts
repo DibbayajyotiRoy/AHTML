@@ -19,12 +19,15 @@ export function buildManifest(configOverride?: AHTMLConfig): WellKnownManifest {
     routes: cfg.routes,
     emit_mcp: cfg.emit_mcp,
     emit_openapi: cfg.emit_openapi,
+    emit_mcp_server: cfg.emit_mcp_server,
   });
 }
 
 export function createWellKnownRoute(configOverride?: AHTMLConfig) {
-  function GET(_req: Request): Response {
-    const m = buildManifest(configOverride);
+  function GET(req: Request): Response {
+    const cfg = configOverride ?? getConfig();
+    // No configured `site` (the unconfigured default is '') → the manifest describes the origin that served it.
+    const m = buildManifest({ ...cfg, site: cfg.site || new URL(req.url).origin });
     return new Response(JSON.stringify(m, null, 2), {
       status: 200,
       headers: {

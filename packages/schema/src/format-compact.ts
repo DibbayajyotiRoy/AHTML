@@ -133,7 +133,14 @@ function writePolicy(p: Policy, L: string[]): void {
     if (c.ttl !== undefined) parts.push(`ttl=${c.ttl}`);
     L.push(`  caching: ${parts.join(' ')}`);
   }
+  if (p.content_signals) {
+    const cs = p.content_signals;
+    const parts = CONTENT_SIGNAL_KEYS.filter((k) => cs[k]).map((k) => `${k}=${cs[k]}`);
+    if (parts.length) L.push(`  content_signals: ${parts.join(' ')}`);
+  }
 }
+
+const CONTENT_SIGNAL_KEYS = ['search', 'ai_input', 'ai_train'] as const;
 
 function writeProvenance(p: Provenance, L: string[]): void {
   if (p.issuer) L.push(`  issuer: ${p.issuer}`);
@@ -141,6 +148,8 @@ function writeProvenance(p: Provenance, L: string[]): void {
   if (p.signature) L.push(`  signature: ${p.signature}`);
   if (p.signature_alg) L.push(`  signature_alg: ${p.signature_alg}`);
   if (p.fetched_via) L.push(`  fetched_via: ${p.fetched_via}`);
+  if (p.source) L.push(`  source: ${p.source}`);
+  if (p.via) L.push(`  via: ${p.via}`);
 }
 
 function writeLinks(l: Links, L: string[]): void {
@@ -319,10 +328,17 @@ function writeAction(a: Action, L: string[]): void {
     L.push(`  cost: ${parts.join(' ')}`);
   }
   if (a.reversible) {
-    if (!a.reversible.reversible) {
+    const r = a.reversible;
+    if (!r.reversible) {
       L.push(`  reversible: no`);
+      // Own line: appending the policy to "no" would read as a window (reversible: true) on older parsers.
+      if (r.policy) L.push(`  reversible_policy: ${quoteIfNeeded(r.policy)}`);
+    } else if (!r.window && r.policy) {
+      // Policy-only: the one-line form "reversible: <policy>" parses back as a window.
+      L.push(`  reversible: yes`);
+      L.push(`  reversible_policy: ${quoteIfNeeded(r.policy)}`);
     } else {
-      const parts = [a.reversible.window, a.reversible.policy].filter(Boolean);
+      const parts = [r.window, r.policy].filter(Boolean);
       L.push(`  reversible: ${parts.join(' ') || 'yes'}`);
     }
   }
@@ -625,8 +641,20 @@ function parsePolicy(s: Record<string, string>): Policy {
     }
     p.caching = caching;
   }
+  if (s.content_signals) {
+    const cs: NonNullable<Policy['content_signals']> = {};
+    for (const tok of s.content_signals.split(/\s+/)) {
+      const [k, v] = tok.split('=');
+      if ((CONTENT_SIGNAL_KEYS as readonly string[]).includes(k!) && (v === 'allowed' || v === 'denied')) {
+        cs[k as (typeof CONTENT_SIGNAL_KEYS)[number]] = v;
+      }
+    }
+    if (Object.keys(cs).length) p.content_signals = cs;
+  }
   return p;
 }
+
+const PROVENANCE_VIA = ['ahtml', 'markdown', 'llms_txt', 'jsonld', 'ucp'];
 
 function parseProvenance(s: Record<string, string>): Provenance {
   const p: Provenance = {};
@@ -636,6 +664,8 @@ function parseProvenance(s: Record<string, string>): Provenance {
   if (s.signature) p.signature = s.signature;
   if (s.signature_alg) p.signature_alg = s.signature_alg;
   if (s.fetched_via) p.fetched_via = s.fetched_via;
+  if (s.source === 'extracted' || s.source === 'authoritative') p.source = s.source;
+  if (s.via && PROVENANCE_VIA.includes(s.via)) p.via = s.via as Provenance['via'];
   return p;
 }
 
@@ -900,6 +930,8 @@ function parseAction(id: string, body: Body): Action {
       if (w) a.reversible.window = w;
       if (rest.length) a.reversible.policy = rest.join(' ');
     }
+    // Own-line policy (reversible: no / policy-only). Absent in text from older serializers.
+    if (s.reversible_policy) a.reversible!.policy = s.reversible_policy;
   }
   if (s.side_effects) a.side_effects = s.side_effects.split(',').map((x) => x.trim()).filter(Boolean);
   if (s.confirmation) a.confirmation = s.confirmation as Action['confirmation'];

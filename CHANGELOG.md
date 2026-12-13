@@ -8,6 +8,31 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Native MCP server for sites** (additive) — `createMcpHandler(getSnapshot, opts)`
+  in `@ahtmljs/schema`: a fetch-style `(Request) => Promise<Response>`
+  Streamable-HTTP JSON-RPC MCP endpoint that Claude, ChatGPT, Cursor and the
+  official SDKs can actually connect to (the static `/ahtml/mcp.json` is a
+  custom JSON catalog that no MCP client can use; it is unchanged). Speaks MCP
+  **2026-07-28** (stateless per-request `_meta`, `server/discover`,
+  `resultType`, `ttlMs`/`cacheScope` caching hints, header validation, MRTR
+  `input_required` + elicitation) and the **2025-11-25 / 2025-06-18 /
+  2025-03-26** `initialize` handshake on the same URL, with no sessions and no
+  state. One tool per snapshot action (`inputSchema` from `action.input`;
+  `readOnlyHint`/`destructiveHint`/`idempotentHint`/`openWorldHint` mapped from
+  the action contract, cost/confirmation metadata under `_meta["x-ahtml"]`),
+  `read_snapshot`, and the resource `ahtml://<host><path>`. Priced,
+  irreversible or confirmation-required actions never run on the first call: a
+  2026-07-28 client that can elicit gets `input_required` with the `simulate()`
+  dry-run (the approval is bound to the exact arguments); everything else gets
+  the dry-run as the tool result and must re-call with `confirm: true`; without
+  an `invoke` executor nothing ever executes. `@ahtmljs/hono` mounts
+  `POST /ahtml/mcp-server` by default (`mcpServer: false` to opt out,
+  `mcpInvoke` to opt in to execution, `mcpServer: true` to also advertise it);
+  `@ahtmljs/next/mcp` exports `createMcpServerRoute`;
+  `buildWellKnown({ emit_mcp_server })` (and Next's `emit_mcp_server`) adds
+  `endpoints.mcp_server`. Tested against the official `@modelcontextprotocol/sdk`
+  1.x and `@modelcontextprotocol/client` 2.x clients. See `docs/mcp.md`.
+- **Universal reader** (additive) — `AHTMLClient.fetchPage()` is now a typed adapter over agent surfaces that already exist on the web, so agent builders get value on sites that have not adopted AHTML. Cheapest-first discovery: the page URL (negotiating `application/ahtml+*`, `text/markdown`, `text/html`), `/.well-known/ahtml.json` → same-origin AHTML snapshot (authoritative, ends discovery), then concurrently `<url>.md` / `index.md`, `/llms.txt` (fallback `/llms-full.txt`), JSON-LD / OpenGraph / microdata (the existing extractors), and UCP (`/.well-known/ucp` → `dev.ucp.shopping.catalog.search` over its REST or MCP binding → `Product`s; needs your `ucp.agentProfile` and a `ucp.query`, because UCP requires a platform profile on every request). Everything except declared AHTML is `provenance: 'extracted'` with a new additive `Provenance.via` (`'ahtml' | 'markdown' | 'llms_txt' | 'jsonld' | 'ucp'`, serialized in the compact and JSON formats and mirrored in the Python parser/emitter); merge precedence is `ahtml > ucp > jsonld > markdown > llms_txt`; non-AHTML sources never produce `actions`. New: `PageView.surfaces` / `PageView.via`, `FetchPageOptions` (`sources`, `allowPrivateNetwork`, `maxBytes`, `probeTimeoutMs`, `discoveryBudgetMs`, `ucp`), `SurfaceName` / `SurfaceReport` types. WebMCP (browser-only) and the draft MCP Server Card are intentionally not read. Python has no `fetch_page`, so nothing to port beyond the provenance lines (new cross-implementation fixture `extracted_universal`). See `docs/universal-reader.md` and README "Works before sites adopt AHTML".
 - **A2A + MCP auto-bridge** (additive) — any snapshot becomes a Google A2A
   agent (targets A2A v1.0.1, with the v0.3 wire format served on the same URL)
   and an MCP server. `toA2AAgentCard()` and `createA2AHandler()` in
@@ -33,6 +58,31 @@ follows [Semantic Versioning](https://semver.org/).
 - **Anonymous runtime usage analytics (PostHog, EU)** — every `@ahtmljs/*` library and the `ahtml` CLI now send aggregated feature counts (feature name, count, package/version, runtime, OS, arch, CI flag, hashed anonymous install id; no URLs, hostnames, paths, content or CLI arguments; PostHog derives approximate country/city from the request IP at ingestion and the project discards client IPs, so none are stored) via a dependency-free client, `track()` / `flushTelemetry()` in `@ahtmljs/schema` (`packages/schema/src/telemetry.ts`). Always on, no opt-out switch; skipped inside `node --test`. Every package gained a `src/version.ts` (kept in sync by `scripts/bump-version.mjs`). See README "Usage analytics".
 - **Richer usage analytics so real users can be told apart from CI/build/test traffic** — every PostHog event now also carries `env_class` (`test` | `ci` | `build` | `serverless` | `dev` | `server` | `cli_interactive` | `browser` | `unknown`), `ci_provider`, `hosting`, `is_tty`, `is_container`, `node_env`, `package_manager` (name only) and a per-process UUIDv7 `$session_id`, all derived from env-var presence, never values. Events now create anonymous person profiles keyed by the anonymous install id (`$process_person_profile: true`, `$set` `last_*`, `$set_once` `first_*`) to enable cohorts, retention and lifecycle; constructing an `AHTMLError` emits `error.<code>` (code only, never message/context/cause). Location is derived from the request IP at ingestion and IPs are discarded. See README "Usage analytics".
 - **Install analytics via Scarf** — all 16 published packages now depend on `@scarf/scarf`, which sends anonymous install analytics on `npm install`; opt out with `SCARF_ANALYTICS=false` or `"scarfSettings": { "enabled": false }` (see README "Install analytics (Scarf)").
+
+- **MCP Registry listing** — `packages/cli/server.json` and `mcpName` (`io.github.DibbayajyotiRoy/ahtml`) in `@ahtmljs/cli`'s package.json describe `ahtml mcp <url>` for the official MCP Registry. `scripts/bump-version.mjs` keeps the manifest's `version` and the npm package `version` in step with the CLI release, and `auto-release.yml` commits it with the other bumped files. Marketplace keywords added to the astro, hono and vite packages.
+- **Landing demo serves A2A** — the demo site now serves `/.well-known/agent-card.json` and `POST /ahtml/a2a` (dry-run only; in-memory tasks).
+
+### Changed
+
+- **`ahtml bridge` `/mcp` now uses the shared `createMcpHandler`** (unreleased
+  surface). Tools are `read_snapshot`, one tool per snapshot action and the
+  read-only `fetch_page` / `list_pages` / `search`; the stdio proxy's
+  `invoke_action`, which executed any action with an `execute_url` without a
+  confirmation gate, is not offered over HTTP any more. `ahtml mcp` (stdio) is
+  unchanged.
+- **Docs no longer claim `/ahtml/mcp.json` makes a site an MCP server.** It is a
+  static tool catalog; the live server is `/ahtml/mcp-server`. README, `docs/`,
+  package READMEs and `llms*.txt` reworded; new `docs/mcp.md`.
+- **`fetchPage()` hardening — read this if you call it on local or private URLs.** Every request it makes is now SSRF-guarded: http/https only; loopback, private, link-local, metadata and internal-name hosts are refused with `AHTMLError('POLICY_DENIED')` unless `allowPrivateNetwork: true` (client or per call); hostnames are resolved and checked in Node; redirects are followed manually (max 5, each hop re-checked, `Authorization` dropped cross-origin); responses are capped at 5 MiB decoded (`maxBytes`, error `HTTP_STATUS` "size cap"); time-to-body is bounded, not just time-to-headers. `ahtml bridge` sets `allowPrivateNetwork: true` because the operator names the target. `fetchPage()` on a site with none of the new surfaces now issues up to six requests instead of one (use `sources: ['jsonld']` for the previous behavior), and its `Accept` header now also offers `text/markdown`. The compact format now writes `source:` and `via:` lines under `@provenance` when present (previously `source` was dropped on serialization); snapshots without them serialize byte-identically.
+
+### Fixed
+
+- **`@ahtmljs/next` well-known manifest and `llms.txt` fall back to the request origin when `site` is empty** (additive; a configured `site` still wins). The landing demo's `site` default was the GitHub repo URL, so its `/.well-known/ahtml.json` advertised `https://github.com/.../ahtml/...`; it now defaults to `''` and every manifest and `llms.txt` URL shares the origin that served it (prod, previews and local `next start`).
+- `ahtml mcp` / `ahtml bridge` reported `serverInfo.version` `"0.9.3"` (and sent
+  `AHTML-CLI/0.9.3` as the user-agent); both now use the real package version.
+- **schema.org extractor now reads `SoftwareApplication` / `WebApplication` / `MobileApplication` pricing and array `@type`** (additive; `Product` mapping unchanged) — `extractFromSchemaOrg` previously matched `@type` by strict equality, so app nodes with `offers` (single `Offer`, array of `Offer`s, `AggregateOffer`) and nodes like `["Product","SoftwareApplication"]` were dropped. An app becomes one `product` entity: `price` is the cheapest offer, each tier of a multi-offer app is a `variants[]` entry (`name`, `price`), `AggregateOffer.lowPrice` is the price with `highPrice` in `attributes.price_high`, and the app `url` goes in `attributes.url`.
+- **`ahtml extract|analyze|score|benchmark` no longer build snapshots with the invalid `page_type: "generic"`** — `ahtml extract --json` output failed AHTML's own `validate()`. The CLI now infers a valid `page_type` from the extracted entities (one product `product_detail`, several `product_list`, documents `article`) and otherwise uses the neutral `other`.
+- **Compact text no longer drops `policy.content_signals` or `reversible.policy`** (additive; found by the open benchmark, see `docs/benchmark.md`) — `fromCompact(toCompact(s))` lost `policy.content_signals`, lost `reversible.policy` when `reversible` was false (`final_sale` serialized as `reversible: no`), and read a policy-only `reversible` back as a `window`. `toCompact` now writes a `content_signals: search=allowed ai_input=allowed ai_train=denied` line in `@policy` and a `reversible_policy:` line in actions (only where the one-line `reversible:` value cannot hold the policy). Snapshots that use neither serialize byte-for-byte as before, text from older serializers parses identically, and older parsers skip the new lines. Python SDK (`ahtml.format_compact`) updated for parity; new cross-implementation fixtures `policy_content_signals` and `reversibility_forms`; SPEC section 9 documents the lines. Still not carried by compact: `actions[].cost.rails`, `actions[].cost.checkout_url`, `policy.verified_agents_only`, `policy.per_agent_policy` (pinned by `tests/benchmark/compact-roundtrip.test.ts`; `provenance.source` was a fifth entry until the universal reader began writing `source:` and `via:` lines). With the fix, compact policy-flag recovery in the open benchmark goes from 12/16 to 16/16 and AHTML compact grows from 602 to 625 mean tokens (5.5x to 5.3x fewer than raw HTML).
 
 Planned post-1.0:
 - OpenTelemetry metrics + logs (1.0 ships traces only)

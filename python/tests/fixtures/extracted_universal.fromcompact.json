@@ -1,0 +1,1 @@
+{"ahtml":"0.1","url":"https://shop.example.com/p/blue-runner","fetched_at":"2026-01-01T00:00:00.000Z","page_type":"product_detail","provenance":{"source":"extracted","via":"ucp"},"entities":[{"id":"product:blue-runner","type":"product","name":"Blue Runner","price":{"amount":120,"currency":"USD"},"attributes":{"ucp_product_id":"blue-runner"}}],"actions":[]}

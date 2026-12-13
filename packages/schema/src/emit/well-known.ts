@@ -41,6 +41,12 @@ export interface WellKnownConfig {
    * `endpoints.a2a`. Default: false — adapters that actually serve the card opt in.
    */
   emit_a2a?: boolean;
+  /**
+   * Advertise the live MCP (Streamable HTTP) endpoint in `endpoints.mcp_server`
+   * (`<site>/ahtml/mcp-server`). Default: false — adapters that actually serve
+   * it opt in. `endpoints.mcp` stays the static tool manifest.
+   */
+  emit_mcp_server?: boolean;
 }
 
 /** The wire-shape served at `/.well-known/ahtml.json`. */
@@ -59,6 +65,8 @@ export interface WellKnownManifest {
     openapi?: string;
     /** URL of the A2A Agent Card (present when `emit_a2a`). */
     a2a?: string;
+    /** URL of the live MCP Streamable HTTP endpoint (present when `emit_mcp_server`). */
+    mcp_server?: string;
   };
   formats: Array<{ media_type: string; description: string }>;
   generated_at: string;
@@ -106,6 +114,7 @@ export function buildWellKnown(config: WellKnownConfig): WellKnownManifest {
       mcp: config.emit_mcp !== false ? `${base}/ahtml/mcp.json` : undefined,
       openapi: config.emit_openapi !== false ? `${base}/ahtml/openapi.json` : undefined,
       ...(config.emit_a2a ? { a2a: `${base}/.well-known/agent-card.json` } : {}),
+      ...(config.emit_mcp_server ? { mcp_server: `${base}/ahtml/mcp-server` } : {}),
     },
     formats: [
       { media_type: 'application/ahtml+text', description: 'Token-optimal compact text. Default for LLM agents.' },

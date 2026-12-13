@@ -1,9 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { posts } from '@/lib/posts';
 
-const SITE_URL = process.env.SITE_URL ?? 'https://ahtml.dev';
+import { SITE_URL } from '@/lib/site';
 
 const STATIC_PATHS = [
   { path: '/', priority: 1.0, changeFrequency: 'weekly' as const },
+  { path: '/blog', priority: 0.8, changeFrequency: 'weekly' as const },
   { path: '/about', priority: 0.6, changeFrequency: 'monthly' as const },
   { path: '/contact', priority: 0.5, changeFrequency: 'yearly' as const },
   { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' as const },
@@ -26,6 +28,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency,
       priority,
+    })),
+    ...posts.map((p) => ({
+      url: `${SITE_URL}/blog/${p.slug}`,
+      lastModified: new Date(p.date),
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
     })),
     ...FRAMEWORKS.map((f) => ({
       url: `${SITE_URL}/integrations/${f}`,

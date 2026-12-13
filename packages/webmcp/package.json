@@ -50,5 +50,6 @@
   "dependencies": {
     "@ahtmljs/schema": "1.1.2",
     "@scarf/scarf": "^1.4.0"
-  }
+  },
+  "homepage": "https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=package&utm_campaign=webmcp"
 }

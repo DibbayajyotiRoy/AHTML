@@ -1,5 +1,7 @@
 # @ahtmljs/cli
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=cli) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 The AHTML auditor. Walks the AHTML discovery chain on a live site and reports what's well-formed, what's missing, and what AI clients can already consume.
 
 ## Quickstart

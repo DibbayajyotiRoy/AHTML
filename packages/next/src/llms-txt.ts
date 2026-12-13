@@ -28,12 +28,12 @@ export function createLlmsTxtRoute(
   cfgFn?: () => (AHTMLConfig | LegacyLlmsTxtConfig | LlmsTxtConfig) | Promise<AHTMLConfig | LegacyLlmsTxtConfig | LlmsTxtConfig>,
   configOverride?: AHTMLConfig,
 ) {
-  async function GET(_req: Request): Promise<Response> {
+  async function GET(req: Request): Promise<Response> {
     const resolved = configOverride ?? (cfgFn ? await cfgFn() : getConfig());
     let body: string;
     if (isAhtmlConfig(resolved)) {
       body = buildLlmsTxt({
-        site: resolved.site,
+        site: resolved.site || new URL(req.url).origin, // unconfigured → serving origin
         description: resolved.policy?.contact
           ? `Agents welcome — contact: ${resolved.policy.contact}`
           : undefined,

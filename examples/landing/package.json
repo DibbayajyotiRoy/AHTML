@@ -5,27 +5,37 @@
   "description": "ahtml.dev — the marketing landing page. Built with Next.js. Dogfoods @ahtmljs/next on every route: /.well-known/ahtml.json, /ahtml/*, /llms.txt, MCP, OpenAPI.",
   "scripts": {
     "dev": "next dev",
-    "prebuild": "npm --prefix ../.. run build --workspace=@ahtmljs/schema --workspace=@ahtmljs/extract --workspace=@ahtmljs/next",
+    "prebuild": "npm --prefix ../.. run build --workspace=@ahtmljs/schema --workspace=@ahtmljs/extract --workspace=@ahtmljs/kv --workspace=@ahtmljs/next",
     "build": "next build",
     "start": "next start",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@ahtmljs/kv": "^1.1.0",
     "@ahtmljs/next": "^1.1.0",
     "@ahtmljs/schema": "^1.1.0",
     "@anthropic-ai/tokenizer": "^0.0.4",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "gpt-tokenizer": "^3.4.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.27",
     "next": "^15.1.0",
     "posthog-js": "^1.438.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.6.0"
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.1",
+    "typescript": "^5.6.0",
+    "wrangler": "^4.170.0"
   }
 }

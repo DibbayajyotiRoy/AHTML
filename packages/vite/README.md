@@ -1,5 +1,7 @@
 # @ahtmljs/vite
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=vite) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 One Vite plugin that turns any Vite, SvelteKit, SolidStart, Astro, or Remix-on-Vite site into a fully agent-readable, MCP-compatible endpoint — no rewrite, no separate server.
 
 [![npm version](https://img.shields.io/npm/v/@ahtmljs/vite.svg)](https://www.npmjs.com/package/@ahtmljs/vite)
@@ -40,7 +42,7 @@ Adds four endpoints to your Vite dev server and your built/SSR site:
 - `/ahtml/mcp.json` — Model Context Protocol tool manifest (MCP spec 2025-11-25)
 - `/ahtml/openapi.json` — OpenAPI 3.1 description of the agent surface
 
-A site running this plugin is simultaneously an MCP server, an OpenAPI service, a JSON-LD source, and an llms.txt-compatible site — all from one `buildSnapshot` function.
+A site running this plugin is simultaneously an MCP tool catalog (`/ahtml/mcp.json`; mount `createMcpHandler` from `@ahtmljs/schema` for a live MCP endpoint), an OpenAPI service, a JSON-LD source, and an llms.txt-compatible site — all from one `buildSnapshot` function.
 
 ## How well does an AI read it?
 

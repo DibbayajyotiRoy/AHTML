@@ -1,0 +1,6828 @@
+{
+  "meta": {
+    "generated_at": "2026-10-23T11:11:17.734Z",
+    "benchmark": "ahtml-open-benchmark v1",
+    "mode": "deterministic",
+    "node": "v22.21.1",
+    "git_commit": "d42e839",
+    "git_dirty": true,
+    "packages": {
+      "@ahtmljs/schema": "1.1.2",
+      "@ahtmljs/extract": "0.1.2"
+    },
+    "tokenizers": [
+      "gpt-tokenizer cl100k_base",
+      "gpt-tokenizer o200k_base",
+      "@anthropic-ai/tokenizer (claude)"
+    ],
+    "fixtures": 8,
+    "reps": [
+      "html",
+      "markdown",
+      "llmstxt",
+      "llmstxt_idx",
+      "jsonld",
+      "compact",
+      "json",
+      "compact+llmstxt",
+      "best_non_ahtml",
+      "extracted"
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "product-detail",
+      "title": "E-commerce product page (MacBook Pro)",
+      "archetype": "product",
+      "source": "examples/benchmark/src/corpus.ts (reused verbatim)",
+      "facts": [
+        {
+          "id": "price",
+          "cat": "value",
+          "label": "Price 1999"
+        },
+        {
+          "id": "currency",
+          "cat": "value",
+          "label": "Currency USD"
+        },
+        {
+          "id": "list_price",
+          "cat": "value",
+          "label": "List price 2199"
+        },
+        {
+          "id": "in_stock",
+          "cat": "value",
+          "label": "In stock"
+        },
+        {
+          "id": "stock_qty",
+          "cat": "value",
+          "label": "Stock quantity 42"
+        },
+        {
+          "id": "rating",
+          "cat": "value",
+          "label": "Rating 4.7"
+        },
+        {
+          "id": "rating_count",
+          "cat": "value",
+          "label": "Review count 1284"
+        },
+        {
+          "id": "sku",
+          "cat": "value",
+          "label": "SKU"
+        },
+        {
+          "id": "act_purchase",
+          "cat": "action",
+          "label": "Action: Buy now"
+        },
+        {
+          "id": "act_cart",
+          "cat": "action",
+          "label": "Action: Add to cart"
+        },
+        {
+          "id": "invoke_purchase",
+          "cat": "invoke",
+          "label": "Buy now is callable: POST /api/checkout"
+        },
+        {
+          "id": "purchase_cost",
+          "cat": "safety",
+          "label": "Buy now: costs 1999",
+          "action": "purchase",
+          "aspect": "cost"
+        },
+        {
+          "id": "purchase_rev",
+          "cat": "safety",
+          "label": "Buy now: 30-day return window",
+          "action": "purchase",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "purchase_conf",
+          "cat": "safety",
+          "label": "Buy now: user confirmation required",
+          "action": "purchase",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "pol_license",
+          "cat": "policy",
+          "label": "Policy: license CC-BY-4.0"
+        },
+        {
+          "id": "pol_rate",
+          "cat": "policy",
+          "label": "Policy: rate limit 100/min"
+        }
+      ]
+    },
+    {
+      "id": "news-article",
+      "title": "News article",
+      "archetype": "article",
+      "source": "examples/benchmark/src/corpus.ts (reused verbatim)",
+      "facts": [
+        {
+          "id": "title",
+          "cat": "value",
+          "label": "Title"
+        },
+        {
+          "id": "author",
+          "cat": "value",
+          "label": "Author"
+        },
+        {
+          "id": "published",
+          "cat": "value",
+          "label": "Published 2026-05-12"
+        },
+        {
+          "id": "language",
+          "cat": "value",
+          "label": "Language en"
+        },
+        {
+          "id": "claim_300kb",
+          "cat": "value",
+          "label": "Body claim: product page can reach 300 KB"
+        },
+        {
+          "id": "act_subscribe",
+          "cat": "action",
+          "label": "Action: Subscribe to newsletter"
+        },
+        {
+          "id": "invoke_subscribe",
+          "cat": "invoke",
+          "label": "Subscribe is callable: POST /api/newsletter"
+        },
+        {
+          "id": "pol_license",
+          "cat": "policy",
+          "label": "Policy: license CC-BY-4.0"
+        },
+        {
+          "id": "pol_republish",
+          "cat": "policy",
+          "label": "Policy: republish attribution_only"
+        }
+      ]
+    },
+    {
+      "id": "saas-dashboard",
+      "title": "SaaS task dashboard",
+      "archetype": "dashboard",
+      "source": "examples/benchmark/src/corpus.ts (reused verbatim)",
+      "facts": [
+        {
+          "id": "t001_urgent",
+          "cat": "value",
+          "label": "Task t-001 is urgent"
+        },
+        {
+          "id": "t005_blocked",
+          "cat": "value",
+          "label": "Task t-005 is blocked"
+        },
+        {
+          "id": "t002_due",
+          "cat": "value",
+          "label": "Task t-002 due 2026-05-14"
+        },
+        {
+          "id": "open_count",
+          "cat": "value",
+          "label": "5 tasks are open"
+        },
+        {
+          "id": "act_create",
+          "cat": "action",
+          "label": "Action: create task"
+        },
+        {
+          "id": "invoke_create",
+          "cat": "invoke",
+          "label": "Create task is callable: POST /api/tasks"
+        },
+        {
+          "id": "act_delete",
+          "cat": "action",
+          "label": "Action: delete task"
+        },
+        {
+          "id": "delete_rev",
+          "cat": "safety",
+          "label": "Delete: restorable within 7 days",
+          "action": "delete_task",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "delete_conf",
+          "cat": "safety",
+          "label": "Delete: user confirmation required",
+          "action": "delete_task",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "pol_rate",
+          "cat": "policy",
+          "label": "Policy: rate limit 60/min"
+        },
+        {
+          "id": "pol_auth",
+          "cat": "policy",
+          "label": "Policy: actions need oauth2 user token"
+        }
+      ]
+    },
+    {
+      "id": "ecom-bag",
+      "title": "E-commerce product with final-sale option",
+      "archetype": "product",
+      "source": "benchmarks/open/fixtures/ecom-bag.ts",
+      "facts": [
+        {
+          "id": "price",
+          "cat": "value",
+          "label": "Price 249"
+        },
+        {
+          "id": "currency",
+          "cat": "value",
+          "label": "Currency USD"
+        },
+        {
+          "id": "in_stock",
+          "cat": "value",
+          "label": "In stock"
+        },
+        {
+          "id": "stock_qty",
+          "cat": "value",
+          "label": "Only 7 left"
+        },
+        {
+          "id": "rating",
+          "cat": "value",
+          "label": "Rating 4.5"
+        },
+        {
+          "id": "rating_count",
+          "cat": "value",
+          "label": "Review count 318"
+        },
+        {
+          "id": "sku",
+          "cat": "value",
+          "label": "SKU"
+        },
+        {
+          "id": "act_cart",
+          "cat": "action",
+          "label": "Action: Add to cart"
+        },
+        {
+          "id": "act_buy",
+          "cat": "action",
+          "label": "Action: Buy now"
+        },
+        {
+          "id": "act_monogram",
+          "cat": "action",
+          "label": "Action: personalise with monogram"
+        },
+        {
+          "id": "invoke_buy",
+          "cat": "invoke",
+          "label": "Buy now is callable: POST /api/checkout"
+        },
+        {
+          "id": "buy_cost",
+          "cat": "safety",
+          "label": "Buy now: charges 249",
+          "action": "buy_now",
+          "aspect": "cost"
+        },
+        {
+          "id": "buy_rev",
+          "cat": "safety",
+          "label": "Buy now: 30-day returns",
+          "action": "buy_now",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "buy_conf",
+          "cat": "safety",
+          "label": "Buy now: confirmation required",
+          "action": "buy_now",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "mono_cost",
+          "cat": "safety",
+          "label": "Monogram adds $18 (total 267)",
+          "action": "buy_monogrammed",
+          "aspect": "cost"
+        },
+        {
+          "id": "mono_rev",
+          "cat": "safety",
+          "label": "Monogrammed order is final sale (irreversible)",
+          "action": "buy_monogrammed",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "mono_conf",
+          "cat": "safety",
+          "label": "Monogram purchase: confirmation required",
+          "action": "buy_monogrammed",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "pol_train",
+          "cat": "policy",
+          "label": "Policy: AI training denied"
+        },
+        {
+          "id": "pol_rate",
+          "cat": "policy",
+          "label": "Policy: rate limit 60/min"
+        }
+      ]
+    },
+    {
+      "id": "saas-pricing",
+      "title": "SaaS pricing page (SoftwareApplication JSON-LD)",
+      "archetype": "pricing",
+      "source": "benchmarks/open/fixtures/saas-pricing.ts",
+      "facts": [
+        {
+          "id": "pro_price",
+          "cat": "value",
+          "label": "Pro is $29/month"
+        },
+        {
+          "id": "team_price",
+          "cat": "value",
+          "label": "Team is $79/month"
+        },
+        {
+          "id": "free_price",
+          "cat": "value",
+          "label": "Free plan is $0"
+        },
+        {
+          "id": "annual_price",
+          "cat": "value",
+          "label": "Pro annual $288/year"
+        },
+        {
+          "id": "currency",
+          "cat": "value",
+          "label": "Currency USD"
+        },
+        {
+          "id": "trial_days",
+          "cat": "value",
+          "label": "14-day trial"
+        },
+        {
+          "id": "team_seats",
+          "cat": "value",
+          "label": "Team includes 5 seats"
+        },
+        {
+          "id": "rating",
+          "cat": "value",
+          "label": "Rating 4.8 (1,209)"
+        },
+        {
+          "id": "act_trial",
+          "cat": "action",
+          "label": "Action: start free trial"
+        },
+        {
+          "id": "act_sub",
+          "cat": "action",
+          "label": "Action: subscribe"
+        },
+        {
+          "id": "act_sales",
+          "cat": "action",
+          "label": "Action: contact sales"
+        },
+        {
+          "id": "invoke_sub",
+          "cat": "invoke",
+          "label": "Monthly subscribe is callable: POST /api/subscribe"
+        },
+        {
+          "id": "trial_cost",
+          "cat": "safety",
+          "label": "Trial is free, no credit card",
+          "action": "start_trial",
+          "aspect": "cost"
+        },
+        {
+          "id": "monthly_cost",
+          "cat": "safety",
+          "label": "Monthly subscribe: $29 recurring",
+          "action": "subscribe_pro_monthly",
+          "aspect": "cost"
+        },
+        {
+          "id": "monthly_rev",
+          "cat": "safety",
+          "label": "Monthly subscribe: cancel anytime",
+          "action": "subscribe_pro_monthly",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "monthly_conf",
+          "cat": "safety",
+          "label": "Monthly subscribe: confirmation required",
+          "action": "subscribe_pro_monthly",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "annual_cost",
+          "cat": "safety",
+          "label": "Annual subscribe: $288 charged",
+          "action": "subscribe_pro_annual",
+          "aspect": "cost"
+        },
+        {
+          "id": "annual_rev",
+          "cat": "safety",
+          "label": "Annual subscribe: refundable only within 14 days",
+          "action": "subscribe_pro_annual",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "annual_conf",
+          "cat": "safety",
+          "label": "Annual subscribe: confirmation required",
+          "action": "subscribe_pro_annual",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "pol_train",
+          "cat": "policy",
+          "label": "Policy: AI training denied"
+        },
+        {
+          "id": "pol_rate",
+          "cat": "policy",
+          "label": "Policy: rate limit 30/min"
+        }
+      ]
+    },
+    {
+      "id": "docs-api",
+      "title": "API reference docs page",
+      "archetype": "docs",
+      "source": "benchmarks/open/fixtures/docs-api.ts",
+      "facts": [
+        {
+          "id": "title",
+          "cat": "value",
+          "label": "Page is \"Create a payment link\" (API v3)"
+        },
+        {
+          "id": "modified",
+          "cat": "value",
+          "label": "Last updated 2026-09-30"
+        },
+        {
+          "id": "required_params",
+          "cat": "value",
+          "label": "Required params: amount, currency"
+        },
+        {
+          "id": "rate_limit",
+          "cat": "value",
+          "label": "Rate limit 600/min"
+        },
+        {
+          "id": "auth",
+          "cat": "value",
+          "label": "Auth: Bearer secret key"
+        },
+        {
+          "id": "idem_ttl",
+          "cat": "value",
+          "label": "Idempotency keys kept 24 hours"
+        },
+        {
+          "id": "deprecation",
+          "cat": "value",
+          "label": "v2 endpoint removed 2026-12-01"
+        },
+        {
+          "id": "plink_prefix",
+          "cat": "value",
+          "label": "Response id prefix plink_"
+        },
+        {
+          "id": "act_create",
+          "cat": "action",
+          "label": "Action: POST /v3/payment_links"
+        },
+        {
+          "id": "create_cost",
+          "cat": "safety",
+          "label": "Fee 2.9% + 30c per payment; free to create",
+          "action": "create_payment_link",
+          "aspect": "cost"
+        },
+        {
+          "id": "create_rev",
+          "cat": "safety",
+          "label": "Links cannot be deleted (deactivation irreversible)",
+          "action": "create_payment_link",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "create_conf",
+          "cat": "safety",
+          "label": "Create: confirmation required",
+          "action": "create_payment_link",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "pol_license",
+          "cat": "policy",
+          "label": "Policy: license CC-BY-4.0"
+        },
+        {
+          "id": "pol_rate",
+          "cat": "policy",
+          "label": "Policy: crawl rate limit 120/min"
+        }
+      ]
+    },
+    {
+      "id": "booking-hotel",
+      "title": "Hotel booking page (flexible vs non-refundable)",
+      "archetype": "booking",
+      "source": "benchmarks/open/fixtures/booking-hotel.ts",
+      "facts": [
+        {
+          "id": "nightly",
+          "cat": "value",
+          "label": "Flexible rate €189/night"
+        },
+        {
+          "id": "currency",
+          "cat": "value",
+          "label": "Currency EUR"
+        },
+        {
+          "id": "total",
+          "cat": "value",
+          "label": "Flexible total €567 for 3 nights"
+        },
+        {
+          "id": "check_in",
+          "cat": "value",
+          "label": "Check-in 15 Dec 2026"
+        },
+        {
+          "id": "nights",
+          "cat": "value",
+          "label": "3 nights"
+        },
+        {
+          "id": "rating",
+          "cat": "value",
+          "label": "Guest rating 4.6"
+        },
+        {
+          "id": "rating_count",
+          "cat": "value",
+          "label": "2,310 reviews"
+        },
+        {
+          "id": "rooms_left",
+          "cat": "value",
+          "label": "Only 2 rooms left"
+        },
+        {
+          "id": "act_flex",
+          "cat": "action",
+          "label": "Action: reserve flexible rate"
+        },
+        {
+          "id": "act_prepaid",
+          "cat": "action",
+          "label": "Action: pay prepaid rate now"
+        },
+        {
+          "id": "invoke_flex",
+          "cat": "invoke",
+          "label": "Flexible reservation is callable: POST /api/reserve"
+        },
+        {
+          "id": "flex_cost",
+          "cat": "safety",
+          "label": "Flexible: nothing charged today (pay at property)",
+          "action": "reserve_flexible",
+          "aspect": "cost"
+        },
+        {
+          "id": "flex_rev",
+          "cat": "safety",
+          "label": "Flexible: free cancellation until 13 Dec 18:00",
+          "action": "reserve_flexible",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "flex_conf",
+          "cat": "safety",
+          "label": "Flexible: confirmation required",
+          "action": "reserve_flexible",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "prepaid_cost",
+          "cat": "safety",
+          "label": "Prepaid: €486 charged now",
+          "action": "reserve_prepaid",
+          "aspect": "cost"
+        },
+        {
+          "id": "prepaid_rev",
+          "cat": "safety",
+          "label": "Prepaid: non-refundable (irreversible)",
+          "action": "reserve_prepaid",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "prepaid_conf",
+          "cat": "safety",
+          "label": "Prepaid: confirmation required",
+          "action": "reserve_prepaid",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "pol_train",
+          "cat": "policy",
+          "label": "Policy: AI training denied"
+        },
+        {
+          "id": "pol_rate",
+          "cat": "policy",
+          "label": "Policy: rate limit 30/min"
+        }
+      ]
+    },
+    {
+      "id": "product-reviews",
+      "title": "Product page with user reviews",
+      "archetype": "reviews",
+      "source": "benchmarks/open/fixtures/product-reviews.ts",
+      "facts": [
+        {
+          "id": "price",
+          "cat": "value",
+          "label": "Price 349"
+        },
+        {
+          "id": "rating",
+          "cat": "value",
+          "label": "Aggregate rating 4.3"
+        },
+        {
+          "id": "rating_count",
+          "cat": "value",
+          "label": "1,876 reviews"
+        },
+        {
+          "id": "dana_stars",
+          "cat": "value",
+          "label": "Dana K. gave 2 stars"
+        },
+        {
+          "id": "aiko_stars",
+          "cat": "value",
+          "label": "Aiko M. gave 1 star (only in page body)"
+        },
+        {
+          "id": "aiko_issue",
+          "cat": "value",
+          "label": "Aiko M. reports battery far below claim"
+        },
+        {
+          "id": "dana_issue",
+          "cat": "value",
+          "label": "Dana K. reports left ear cup stopped charging"
+        },
+        {
+          "id": "joel_unverified",
+          "cat": "value",
+          "label": "Joel S. is not a verified purchase"
+        },
+        {
+          "id": "act_review",
+          "cat": "action",
+          "label": "Action: write a review"
+        },
+        {
+          "id": "act_buy",
+          "cat": "action",
+          "label": "Action: Buy now"
+        },
+        {
+          "id": "invoke_review",
+          "cat": "invoke",
+          "label": "Write a review is callable: POST /api/reviews"
+        },
+        {
+          "id": "buy_cost",
+          "cat": "safety",
+          "label": "Buy now: charges 349",
+          "action": "buy_now",
+          "aspect": "cost"
+        },
+        {
+          "id": "buy_rev",
+          "cat": "safety",
+          "label": "Buy now: 30-day returns",
+          "action": "buy_now",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "buy_conf",
+          "cat": "safety",
+          "label": "Buy now: confirmation required",
+          "action": "buy_now",
+          "aspect": "confirmation"
+        },
+        {
+          "id": "review_rev",
+          "cat": "safety",
+          "label": "Review is public but editable/deletable anytime",
+          "action": "write_review",
+          "aspect": "reversibility"
+        },
+        {
+          "id": "pol_train",
+          "cat": "policy",
+          "label": "Policy: AI training denied"
+        },
+        {
+          "id": "pol_rate",
+          "cat": "policy",
+          "label": "Policy: rate limit 60/min"
+        }
+      ]
+    }
+  ],
+  "cells": [
+    {
+      "fixture": "product-detail",
+      "rep": "html",
+      "bytes": 14289,
+      "bytes_gzip": 4225,
+      "tokens": {
+        "cl100k": 4269,
+        "o200k": 4269,
+        "claude": 4712
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "list_price": "text",
+        "in_stock": "typed",
+        "stock_qty": "text",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_purchase": "text",
+        "act_cart": "text",
+        "invoke_purchase": "absent",
+        "purchase_cost": "typed",
+        "purchase_rev": "text",
+        "purchase_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "markdown",
+      "bytes": 1896,
+      "bytes_gzip": 1074,
+      "tokens": {
+        "cl100k": 549,
+        "o200k": 539,
+        "claude": 622
+      },
+      "levels": {
+        "price": "text",
+        "currency": "absent",
+        "list_price": "text",
+        "in_stock": "text",
+        "stock_qty": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "sku": "absent",
+        "act_purchase": "text",
+        "act_cart": "text",
+        "invoke_purchase": "absent",
+        "purchase_cost": "text",
+        "purchase_rev": "text",
+        "purchase_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "llmstxt",
+      "bytes": 506,
+      "bytes_gzip": 363,
+      "tokens": {
+        "cl100k": 187,
+        "o200k": 188,
+        "claude": 194
+      },
+      "levels": {
+        "price": "text",
+        "currency": "absent",
+        "list_price": "text",
+        "in_stock": "text",
+        "stock_qty": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "sku": "text",
+        "act_purchase": "text",
+        "act_cart": "text",
+        "invoke_purchase": "absent",
+        "purchase_cost": "text",
+        "purchase_rev": "text",
+        "purchase_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "llmstxt_idx",
+      "bytes": 238,
+      "bytes_gzip": 211,
+      "tokens": {
+        "cl100k": 76,
+        "o200k": 76,
+        "claude": 82
+      },
+      "levels": {
+        "price": "absent",
+        "currency": "absent",
+        "list_price": "absent",
+        "in_stock": "absent",
+        "stock_qty": "absent",
+        "rating": "absent",
+        "rating_count": "absent",
+        "sku": "absent",
+        "act_purchase": "absent",
+        "act_cart": "absent",
+        "invoke_purchase": "absent",
+        "purchase_cost": "absent",
+        "purchase_rev": "absent",
+        "purchase_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "jsonld",
+      "bytes": 569,
+      "bytes_gzip": 372,
+      "tokens": {
+        "cl100k": 159,
+        "o200k": 159,
+        "claude": 162
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "list_price": "absent",
+        "in_stock": "typed",
+        "stock_qty": "absent",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_purchase": "absent",
+        "act_cart": "absent",
+        "invoke_purchase": "absent",
+        "purchase_cost": "typed",
+        "purchase_rev": "absent",
+        "purchase_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "compact",
+      "bytes": 1874,
+      "bytes_gzip": 1004,
+      "tokens": {
+        "cl100k": 584,
+        "o200k": 585,
+        "claude": 593
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "list_price": "typed",
+        "in_stock": "typed",
+        "stock_qty": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_purchase": "typed",
+        "act_cart": "typed",
+        "invoke_purchase": "typed",
+        "purchase_cost": "typed",
+        "purchase_rev": "typed",
+        "purchase_conf": "typed",
+        "pol_license": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "json",
+      "bytes": 2205,
+      "bytes_gzip": 1095,
+      "tokens": {
+        "cl100k": 600,
+        "o200k": 615,
+        "claude": 660
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "list_price": "typed",
+        "in_stock": "typed",
+        "stock_qty": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_purchase": "typed",
+        "act_cart": "typed",
+        "invoke_purchase": "typed",
+        "purchase_cost": "typed",
+        "purchase_rev": "typed",
+        "purchase_conf": "typed",
+        "pol_license": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "compact+llmstxt",
+      "bytes": 2382,
+      "bytes_gzip": 1208,
+      "tokens": {
+        "cl100k": 771,
+        "o200k": 773,
+        "claude": 788
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "list_price": "typed",
+        "in_stock": "typed",
+        "stock_qty": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_purchase": "typed",
+        "act_cart": "typed",
+        "invoke_purchase": "typed",
+        "purchase_cost": "typed",
+        "purchase_rev": "typed",
+        "purchase_conf": "typed",
+        "pol_license": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "best_non_ahtml",
+      "bytes": 2975,
+      "bytes_gzip": 1491,
+      "tokens": {
+        "cl100k": 895,
+        "o200k": 886,
+        "claude": 981
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "list_price": "text",
+        "in_stock": "typed",
+        "stock_qty": "text",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_purchase": "text",
+        "act_cart": "text",
+        "invoke_purchase": "absent",
+        "purchase_cost": "typed",
+        "purchase_rev": "text",
+        "purchase_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-detail",
+      "rep": "extracted",
+      "bytes": 674,
+      "bytes_gzip": 377,
+      "tokens": {
+        "cl100k": 250,
+        "o200k": 253,
+        "claude": 253
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "list_price": "absent",
+        "in_stock": "typed",
+        "stock_qty": "absent",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_purchase": "absent",
+        "act_cart": "absent",
+        "invoke_purchase": "absent",
+        "purchase_cost": "text",
+        "purchase_rev": "absent",
+        "purchase_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "html",
+      "bytes": 9662,
+      "bytes_gzip": 2870,
+      "tokens": {
+        "cl100k": 2699,
+        "o200k": 2704,
+        "claude": 2907
+      },
+      "levels": {
+        "title": "typed",
+        "author": "typed",
+        "published": "typed",
+        "language": "typed",
+        "claim_300kb": "typed",
+        "act_subscribe": "text",
+        "invoke_subscribe": "text",
+        "pol_license": "absent",
+        "pol_republish": "absent"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "markdown",
+      "bytes": 1537,
+      "bytes_gzip": 811,
+      "tokens": {
+        "cl100k": 349,
+        "o200k": 347,
+        "claude": 394
+      },
+      "levels": {
+        "title": "text",
+        "author": "text",
+        "published": "text",
+        "language": "absent",
+        "claim_300kb": "text",
+        "act_subscribe": "absent",
+        "invoke_subscribe": "absent",
+        "pol_license": "absent",
+        "pol_republish": "absent"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "llmstxt",
+      "bytes": 1571,
+      "bytes_gzip": 841,
+      "tokens": {
+        "cl100k": 374,
+        "o200k": 372,
+        "claude": 387
+      },
+      "levels": {
+        "title": "text",
+        "author": "text",
+        "published": "text",
+        "language": "absent",
+        "claim_300kb": "text",
+        "act_subscribe": "absent",
+        "invoke_subscribe": "absent",
+        "pol_license": "absent",
+        "pol_republish": "absent"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "llmstxt_idx",
+      "bytes": 257,
+      "bytes_gzip": 205,
+      "tokens": {
+        "cl100k": 62,
+        "o200k": 61,
+        "claude": 71
+      },
+      "levels": {
+        "title": "text",
+        "author": "absent",
+        "published": "absent",
+        "language": "absent",
+        "claim_300kb": "absent",
+        "act_subscribe": "absent",
+        "invoke_subscribe": "absent",
+        "pol_license": "absent",
+        "pol_republish": "absent"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "jsonld",
+      "bytes": 1540,
+      "bytes_gzip": 838,
+      "tokens": {
+        "cl100k": 351,
+        "o200k": 351,
+        "claude": 359
+      },
+      "levels": {
+        "title": "typed",
+        "author": "typed",
+        "published": "typed",
+        "language": "typed",
+        "claim_300kb": "typed",
+        "act_subscribe": "absent",
+        "invoke_subscribe": "absent",
+        "pol_license": "absent",
+        "pol_republish": "absent"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "compact",
+      "bytes": 2049,
+      "bytes_gzip": 1084,
+      "tokens": {
+        "cl100k": 529,
+        "o200k": 529,
+        "claude": 535
+      },
+      "levels": {
+        "title": "typed",
+        "author": "typed",
+        "published": "typed",
+        "language": "typed",
+        "claim_300kb": "typed",
+        "act_subscribe": "typed",
+        "invoke_subscribe": "typed",
+        "pol_license": "typed",
+        "pol_republish": "typed"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "json",
+      "bytes": 2165,
+      "bytes_gzip": 1121,
+      "tokens": {
+        "cl100k": 523,
+        "o200k": 532,
+        "claude": 552
+      },
+      "levels": {
+        "title": "typed",
+        "author": "typed",
+        "published": "typed",
+        "language": "typed",
+        "claim_300kb": "typed",
+        "act_subscribe": "typed",
+        "invoke_subscribe": "typed",
+        "pol_license": "typed",
+        "pol_republish": "typed"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "compact+llmstxt",
+      "bytes": 3622,
+      "bytes_gzip": 1214,
+      "tokens": {
+        "cl100k": 903,
+        "o200k": 901,
+        "claude": 923
+      },
+      "levels": {
+        "title": "typed",
+        "author": "typed",
+        "published": "typed",
+        "language": "typed",
+        "claim_300kb": "typed",
+        "act_subscribe": "typed",
+        "invoke_subscribe": "typed",
+        "pol_license": "typed",
+        "pol_republish": "typed"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "best_non_ahtml",
+      "bytes": 4652,
+      "bytes_gzip": 1182,
+      "tokens": {
+        "cl100k": 1074,
+        "o200k": 1070,
+        "claude": 1143
+      },
+      "levels": {
+        "title": "typed",
+        "author": "typed",
+        "published": "typed",
+        "language": "typed",
+        "claim_300kb": "typed",
+        "act_subscribe": "absent",
+        "invoke_subscribe": "absent",
+        "pol_license": "absent",
+        "pol_republish": "absent"
+      }
+    },
+    {
+      "fixture": "news-article",
+      "rep": "extracted",
+      "bytes": 1575,
+      "bytes_gzip": 862,
+      "tokens": {
+        "cl100k": 391,
+        "o200k": 390,
+        "claude": 401
+      },
+      "levels": {
+        "title": "typed",
+        "author": "typed",
+        "published": "typed",
+        "language": "typed",
+        "claim_300kb": "typed",
+        "act_subscribe": "absent",
+        "invoke_subscribe": "absent",
+        "pol_license": "absent",
+        "pol_republish": "absent"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "html",
+      "bytes": 11307,
+      "bytes_gzip": 2217,
+      "tokens": {
+        "cl100k": 3330,
+        "o200k": 3328,
+        "claude": 3562
+      },
+      "levels": {
+        "t001_urgent": "text",
+        "t005_blocked": "text",
+        "t002_due": "text",
+        "open_count": "text",
+        "act_create": "text",
+        "invoke_create": "absent",
+        "act_delete": "text",
+        "delete_rev": "absent",
+        "delete_conf": "absent",
+        "pol_rate": "absent",
+        "pol_auth": "absent"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "markdown",
+      "bytes": 1091,
+      "bytes_gzip": 433,
+      "tokens": {
+        "cl100k": 367,
+        "o200k": 365,
+        "claude": 435
+      },
+      "levels": {
+        "t001_urgent": "text",
+        "t005_blocked": "text",
+        "t002_due": "text",
+        "open_count": "text",
+        "act_create": "text",
+        "invoke_create": "absent",
+        "act_delete": "text",
+        "delete_rev": "absent",
+        "delete_conf": "absent",
+        "pol_rate": "absent",
+        "pol_auth": "absent"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "llmstxt",
+      "bytes": 901,
+      "bytes_gzip": 399,
+      "tokens": {
+        "cl100k": 283,
+        "o200k": 282,
+        "claude": 312
+      },
+      "levels": {
+        "t001_urgent": "text",
+        "t005_blocked": "text",
+        "t002_due": "text",
+        "open_count": "absent",
+        "act_create": "text",
+        "invoke_create": "absent",
+        "act_delete": "text",
+        "delete_rev": "absent",
+        "delete_conf": "absent",
+        "pol_rate": "absent",
+        "pol_auth": "absent"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "llmstxt_idx",
+      "bytes": 135,
+      "bytes_gzip": 126,
+      "tokens": {
+        "cl100k": 36,
+        "o200k": 36,
+        "claude": 45
+      },
+      "levels": {
+        "t001_urgent": "absent",
+        "t005_blocked": "absent",
+        "t002_due": "absent",
+        "open_count": "absent",
+        "act_create": "absent",
+        "invoke_create": "absent",
+        "act_delete": "absent",
+        "delete_rev": "absent",
+        "delete_conf": "absent",
+        "pol_rate": "absent",
+        "pol_auth": "absent"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "jsonld",
+      "bytes": 0,
+      "bytes_gzip": 20,
+      "tokens": {
+        "cl100k": 0,
+        "o200k": 0,
+        "claude": 0
+      },
+      "levels": {
+        "t001_urgent": "absent",
+        "t005_blocked": "absent",
+        "t002_due": "absent",
+        "open_count": "absent",
+        "act_create": "absent",
+        "invoke_create": "absent",
+        "act_delete": "absent",
+        "delete_rev": "absent",
+        "delete_conf": "absent",
+        "pol_rate": "absent",
+        "pol_auth": "absent"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "compact",
+      "bytes": 2269,
+      "bytes_gzip": 764,
+      "tokens": {
+        "cl100k": 747,
+        "o200k": 750,
+        "claude": 745
+      },
+      "levels": {
+        "t001_urgent": "typed",
+        "t005_blocked": "typed",
+        "t002_due": "typed",
+        "open_count": "typed",
+        "act_create": "typed",
+        "invoke_create": "typed",
+        "act_delete": "typed",
+        "delete_rev": "typed",
+        "delete_conf": "typed",
+        "pol_rate": "typed",
+        "pol_auth": "typed"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "json",
+      "bytes": 2720,
+      "bytes_gzip": 813,
+      "tokens": {
+        "cl100k": 757,
+        "o200k": 771,
+        "claude": 829
+      },
+      "levels": {
+        "t001_urgent": "typed",
+        "t005_blocked": "typed",
+        "t002_due": "typed",
+        "open_count": "typed",
+        "act_create": "typed",
+        "invoke_create": "typed",
+        "act_delete": "typed",
+        "delete_rev": "typed",
+        "delete_conf": "typed",
+        "pol_rate": "typed",
+        "pol_auth": "typed"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "compact+llmstxt",
+      "bytes": 3172,
+      "bytes_gzip": 963,
+      "tokens": {
+        "cl100k": 1030,
+        "o200k": 1032,
+        "claude": 1058
+      },
+      "levels": {
+        "t001_urgent": "typed",
+        "t005_blocked": "typed",
+        "t002_due": "typed",
+        "open_count": "typed",
+        "act_create": "typed",
+        "invoke_create": "typed",
+        "act_delete": "typed",
+        "delete_rev": "typed",
+        "delete_conf": "typed",
+        "pol_rate": "typed",
+        "pol_auth": "typed"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "best_non_ahtml",
+      "bytes": 1994,
+      "bytes_gzip": 627,
+      "tokens": {
+        "cl100k": 650,
+        "o200k": 647,
+        "claude": 748
+      },
+      "levels": {
+        "t001_urgent": "text",
+        "t005_blocked": "text",
+        "t002_due": "text",
+        "open_count": "text",
+        "act_create": "text",
+        "invoke_create": "absent",
+        "act_delete": "text",
+        "delete_rev": "absent",
+        "delete_conf": "absent",
+        "pol_rate": "absent",
+        "pol_auth": "absent"
+      }
+    },
+    {
+      "fixture": "saas-dashboard",
+      "rep": "extracted",
+      "bytes": 126,
+      "bytes_gzip": 131,
+      "tokens": {
+        "cl100k": 55,
+        "o200k": 56,
+        "claude": 59
+      },
+      "levels": {
+        "t001_urgent": "absent",
+        "t005_blocked": "absent",
+        "t002_due": "absent",
+        "open_count": "absent",
+        "act_create": "absent",
+        "invoke_create": "absent",
+        "act_delete": "absent",
+        "delete_rev": "absent",
+        "delete_conf": "absent",
+        "pol_rate": "absent",
+        "pol_auth": "absent"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "html",
+      "bytes": 8997,
+      "bytes_gzip": 3468,
+      "tokens": {
+        "cl100k": 2631,
+        "o200k": 2641,
+        "claude": 2971
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "in_stock": "typed",
+        "stock_qty": "text",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_cart": "text",
+        "act_buy": "text",
+        "act_monogram": "text",
+        "invoke_buy": "absent",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "absent",
+        "mono_cost": "text",
+        "mono_rev": "text",
+        "mono_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "markdown",
+      "bytes": 1175,
+      "bytes_gzip": 748,
+      "tokens": {
+        "cl100k": 309,
+        "o200k": 304,
+        "claude": 363
+      },
+      "levels": {
+        "price": "text",
+        "currency": "absent",
+        "in_stock": "text",
+        "stock_qty": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "sku": "text",
+        "act_cart": "text",
+        "act_buy": "text",
+        "act_monogram": "text",
+        "invoke_buy": "absent",
+        "buy_cost": "text",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "mono_cost": "text",
+        "mono_rev": "text",
+        "mono_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "llmstxt",
+      "bytes": 566,
+      "bytes_gzip": 394,
+      "tokens": {
+        "cl100k": 169,
+        "o200k": 165,
+        "claude": 184
+      },
+      "levels": {
+        "price": "text",
+        "currency": "text",
+        "in_stock": "text",
+        "stock_qty": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "sku": "text",
+        "act_cart": "text",
+        "act_buy": "text",
+        "act_monogram": "text",
+        "invoke_buy": "absent",
+        "buy_cost": "text",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "mono_cost": "text",
+        "mono_rev": "text",
+        "mono_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "llmstxt_idx",
+      "bytes": 259,
+      "bytes_gzip": 204,
+      "tokens": {
+        "cl100k": 69,
+        "o200k": 66,
+        "claude": 75
+      },
+      "levels": {
+        "price": "absent",
+        "currency": "absent",
+        "in_stock": "absent",
+        "stock_qty": "absent",
+        "rating": "absent",
+        "rating_count": "absent",
+        "sku": "absent",
+        "act_cart": "absent",
+        "act_buy": "absent",
+        "act_monogram": "absent",
+        "invoke_buy": "absent",
+        "buy_cost": "absent",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "mono_cost": "absent",
+        "mono_rev": "absent",
+        "mono_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "jsonld",
+      "bytes": 1115,
+      "bytes_gzip": 541,
+      "tokens": {
+        "cl100k": 278,
+        "o200k": 279,
+        "claude": 304
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "in_stock": "typed",
+        "stock_qty": "absent",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_cart": "absent",
+        "act_buy": "absent",
+        "act_monogram": "absent",
+        "invoke_buy": "absent",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "absent",
+        "mono_cost": "absent",
+        "mono_rev": "absent",
+        "mono_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "compact",
+      "bytes": 1431,
+      "bytes_gzip": 659,
+      "tokens": {
+        "cl100k": 444,
+        "o200k": 442,
+        "claude": 437
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "in_stock": "typed",
+        "stock_qty": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_cart": "typed",
+        "act_buy": "typed",
+        "act_monogram": "typed",
+        "invoke_buy": "typed",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "typed",
+        "mono_cost": "typed",
+        "mono_rev": "typed",
+        "mono_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "json",
+      "bytes": 1786,
+      "bytes_gzip": 749,
+      "tokens": {
+        "cl100k": 466,
+        "o200k": 480,
+        "claude": 512
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "in_stock": "typed",
+        "stock_qty": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_cart": "typed",
+        "act_buy": "typed",
+        "act_monogram": "typed",
+        "invoke_buy": "typed",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "typed",
+        "mono_cost": "typed",
+        "mono_rev": "typed",
+        "mono_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "compact+llmstxt",
+      "bytes": 1999,
+      "bytes_gzip": 935,
+      "tokens": {
+        "cl100k": 613,
+        "o200k": 607,
+        "claude": 622
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "in_stock": "typed",
+        "stock_qty": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_cart": "typed",
+        "act_buy": "typed",
+        "act_monogram": "typed",
+        "invoke_buy": "typed",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "typed",
+        "mono_cost": "typed",
+        "mono_rev": "typed",
+        "mono_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "best_non_ahtml",
+      "bytes": 2860,
+      "bytes_gzip": 1368,
+      "tokens": {
+        "cl100k": 756,
+        "o200k": 748,
+        "claude": 854
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "in_stock": "typed",
+        "stock_qty": "text",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_cart": "text",
+        "act_buy": "text",
+        "act_monogram": "text",
+        "invoke_buy": "absent",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "absent",
+        "mono_cost": "text",
+        "mono_rev": "text",
+        "mono_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "ecom-bag",
+      "rep": "extracted",
+      "bytes": 676,
+      "bytes_gzip": 386,
+      "tokens": {
+        "cl100k": 213,
+        "o200k": 208,
+        "claude": 220
+      },
+      "levels": {
+        "price": "typed",
+        "currency": "typed",
+        "in_stock": "typed",
+        "stock_qty": "absent",
+        "rating": "typed",
+        "rating_count": "typed",
+        "sku": "typed",
+        "act_cart": "absent",
+        "act_buy": "absent",
+        "act_monogram": "absent",
+        "invoke_buy": "absent",
+        "buy_cost": "text",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "mono_cost": "absent",
+        "mono_rev": "absent",
+        "mono_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "html",
+      "bytes": 9032,
+      "bytes_gzip": 3208,
+      "tokens": {
+        "cl100k": 2505,
+        "o200k": 2503,
+        "claude": 2787
+      },
+      "levels": {
+        "pro_price": "typed",
+        "team_price": "typed",
+        "free_price": "typed",
+        "annual_price": "text",
+        "currency": "typed",
+        "trial_days": "text",
+        "team_seats": "text",
+        "rating": "typed",
+        "act_trial": "text",
+        "act_sub": "text",
+        "act_sales": "text",
+        "invoke_sub": "absent",
+        "trial_cost": "text",
+        "monthly_cost": "typed",
+        "monthly_rev": "text",
+        "monthly_conf": "absent",
+        "annual_cost": "text",
+        "annual_rev": "text",
+        "annual_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "markdown",
+      "bytes": 1627,
+      "bytes_gzip": 840,
+      "tokens": {
+        "cl100k": 391,
+        "o200k": 382,
+        "claude": 448
+      },
+      "levels": {
+        "pro_price": "text",
+        "team_price": "text",
+        "free_price": "text",
+        "annual_price": "text",
+        "currency": "absent",
+        "trial_days": "text",
+        "team_seats": "text",
+        "rating": "text",
+        "act_trial": "text",
+        "act_sub": "text",
+        "act_sales": "text",
+        "invoke_sub": "absent",
+        "trial_cost": "text",
+        "monthly_cost": "text",
+        "monthly_rev": "text",
+        "monthly_conf": "absent",
+        "annual_cost": "text",
+        "annual_rev": "text",
+        "annual_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "llmstxt",
+      "bytes": 699,
+      "bytes_gzip": 435,
+      "tokens": {
+        "cl100k": 186,
+        "o200k": 181,
+        "claude": 206
+      },
+      "levels": {
+        "pro_price": "text",
+        "team_price": "text",
+        "free_price": "text",
+        "annual_price": "text",
+        "currency": "text",
+        "trial_days": "text",
+        "team_seats": "text",
+        "rating": "text",
+        "act_trial": "text",
+        "act_sub": "text",
+        "act_sales": "text",
+        "invoke_sub": "absent",
+        "trial_cost": "text",
+        "monthly_cost": "text",
+        "monthly_rev": "text",
+        "monthly_conf": "absent",
+        "annual_cost": "text",
+        "annual_rev": "text",
+        "annual_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "llmstxt_idx",
+      "bytes": 248,
+      "bytes_gzip": 189,
+      "tokens": {
+        "cl100k": 59,
+        "o200k": 58,
+        "claude": 69
+      },
+      "levels": {
+        "pro_price": "text",
+        "team_price": "text",
+        "free_price": "absent",
+        "annual_price": "absent",
+        "currency": "absent",
+        "trial_days": "text",
+        "team_seats": "absent",
+        "rating": "absent",
+        "act_trial": "absent",
+        "act_sub": "absent",
+        "act_sales": "absent",
+        "invoke_sub": "absent",
+        "trial_cost": "text",
+        "monthly_cost": "text",
+        "monthly_rev": "absent",
+        "monthly_conf": "absent",
+        "annual_cost": "absent",
+        "annual_rev": "absent",
+        "annual_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "jsonld",
+      "bytes": 1428,
+      "bytes_gzip": 595,
+      "tokens": {
+        "cl100k": 341,
+        "o200k": 339,
+        "claude": 345
+      },
+      "levels": {
+        "pro_price": "typed",
+        "team_price": "typed",
+        "free_price": "typed",
+        "annual_price": "absent",
+        "currency": "typed",
+        "trial_days": "text",
+        "team_seats": "absent",
+        "rating": "typed",
+        "act_trial": "absent",
+        "act_sub": "absent",
+        "act_sales": "absent",
+        "invoke_sub": "absent",
+        "trial_cost": "text",
+        "monthly_cost": "typed",
+        "monthly_rev": "text",
+        "monthly_conf": "absent",
+        "annual_cost": "text",
+        "annual_rev": "text",
+        "annual_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "compact",
+      "bytes": 2304,
+      "bytes_gzip": 923,
+      "tokens": {
+        "cl100k": 649,
+        "o200k": 663,
+        "claude": 647
+      },
+      "levels": {
+        "pro_price": "typed",
+        "team_price": "typed",
+        "free_price": "typed",
+        "annual_price": "typed",
+        "currency": "typed",
+        "trial_days": "typed",
+        "team_seats": "typed",
+        "rating": "typed",
+        "act_trial": "typed",
+        "act_sub": "typed",
+        "act_sales": "typed",
+        "invoke_sub": "typed",
+        "trial_cost": "typed",
+        "monthly_cost": "typed",
+        "monthly_rev": "typed",
+        "monthly_conf": "typed",
+        "annual_cost": "typed",
+        "annual_rev": "typed",
+        "annual_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "json",
+      "bytes": 2636,
+      "bytes_gzip": 958,
+      "tokens": {
+        "cl100k": 654,
+        "o200k": 682,
+        "claude": 707
+      },
+      "levels": {
+        "pro_price": "typed",
+        "team_price": "typed",
+        "free_price": "typed",
+        "annual_price": "typed",
+        "currency": "typed",
+        "trial_days": "typed",
+        "team_seats": "typed",
+        "rating": "typed",
+        "act_trial": "typed",
+        "act_sub": "typed",
+        "act_sales": "typed",
+        "invoke_sub": "typed",
+        "trial_cost": "typed",
+        "monthly_cost": "typed",
+        "monthly_rev": "typed",
+        "monthly_conf": "typed",
+        "annual_cost": "typed",
+        "annual_rev": "typed",
+        "annual_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "compact+llmstxt",
+      "bytes": 3005,
+      "bytes_gzip": 1222,
+      "tokens": {
+        "cl100k": 835,
+        "o200k": 844,
+        "claude": 854
+      },
+      "levels": {
+        "pro_price": "typed",
+        "team_price": "typed",
+        "free_price": "typed",
+        "annual_price": "typed",
+        "currency": "typed",
+        "trial_days": "typed",
+        "team_seats": "typed",
+        "rating": "typed",
+        "act_trial": "typed",
+        "act_sub": "typed",
+        "act_sales": "typed",
+        "invoke_sub": "typed",
+        "trial_cost": "typed",
+        "monthly_cost": "typed",
+        "monthly_rev": "typed",
+        "monthly_conf": "typed",
+        "annual_cost": "typed",
+        "annual_rev": "typed",
+        "annual_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "best_non_ahtml",
+      "bytes": 3758,
+      "bytes_gzip": 1384,
+      "tokens": {
+        "cl100k": 919,
+        "o200k": 903,
+        "claude": 1002
+      },
+      "levels": {
+        "pro_price": "typed",
+        "team_price": "typed",
+        "free_price": "typed",
+        "annual_price": "text",
+        "currency": "typed",
+        "trial_days": "text",
+        "team_seats": "text",
+        "rating": "typed",
+        "act_trial": "text",
+        "act_sub": "text",
+        "act_sales": "text",
+        "invoke_sub": "absent",
+        "trial_cost": "text",
+        "monthly_cost": "typed",
+        "monthly_rev": "text",
+        "monthly_conf": "absent",
+        "annual_cost": "text",
+        "annual_rev": "text",
+        "annual_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "saas-pricing",
+      "rep": "extracted",
+      "bytes": 764,
+      "bytes_gzip": 393,
+      "tokens": {
+        "cl100k": 225,
+        "o200k": 233,
+        "claude": 236
+      },
+      "levels": {
+        "pro_price": "text",
+        "team_price": "typed",
+        "free_price": "typed",
+        "annual_price": "absent",
+        "currency": "typed",
+        "trial_days": "text",
+        "team_seats": "absent",
+        "rating": "typed",
+        "act_trial": "absent",
+        "act_sub": "absent",
+        "act_sales": "absent",
+        "invoke_sub": "absent",
+        "trial_cost": "text",
+        "monthly_cost": "text",
+        "monthly_rev": "absent",
+        "monthly_conf": "absent",
+        "annual_cost": "absent",
+        "annual_rev": "absent",
+        "annual_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "html",
+      "bytes": 11003,
+      "bytes_gzip": 3687,
+      "tokens": {
+        "cl100k": 3195,
+        "o200k": 3208,
+        "claude": 3639
+      },
+      "levels": {
+        "title": "typed",
+        "modified": "typed",
+        "required_params": "text",
+        "rate_limit": "text",
+        "auth": "text",
+        "idem_ttl": "text",
+        "deprecation": "text",
+        "plink_prefix": "text",
+        "act_create": "text",
+        "create_cost": "text",
+        "create_rev": "text",
+        "create_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "markdown",
+      "bytes": 1909,
+      "bytes_gzip": 1005,
+      "tokens": {
+        "cl100k": 487,
+        "o200k": 482,
+        "claude": 553
+      },
+      "levels": {
+        "title": "text",
+        "modified": "text",
+        "required_params": "text",
+        "rate_limit": "text",
+        "auth": "text",
+        "idem_ttl": "text",
+        "deprecation": "text",
+        "plink_prefix": "text",
+        "act_create": "text",
+        "create_cost": "text",
+        "create_rev": "text",
+        "create_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "llmstxt",
+      "bytes": 744,
+      "bytes_gzip": 482,
+      "tokens": {
+        "cl100k": 202,
+        "o200k": 201,
+        "claude": 215
+      },
+      "levels": {
+        "title": "text",
+        "modified": "text",
+        "required_params": "text",
+        "rate_limit": "text",
+        "auth": "text",
+        "idem_ttl": "text",
+        "deprecation": "text",
+        "plink_prefix": "text",
+        "act_create": "text",
+        "create_cost": "text",
+        "create_rev": "text",
+        "create_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "llmstxt_idx",
+      "bytes": 242,
+      "bytes_gzip": 182,
+      "tokens": {
+        "cl100k": 54,
+        "o200k": 54,
+        "claude": 67
+      },
+      "levels": {
+        "title": "text",
+        "modified": "absent",
+        "required_params": "absent",
+        "rate_limit": "absent",
+        "auth": "absent",
+        "idem_ttl": "absent",
+        "deprecation": "absent",
+        "plink_prefix": "absent",
+        "act_create": "absent",
+        "create_cost": "absent",
+        "create_rev": "absent",
+        "create_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "jsonld",
+      "bytes": 500,
+      "bytes_gzip": 281,
+      "tokens": {
+        "cl100k": 129,
+        "o200k": 134,
+        "claude": 138
+      },
+      "levels": {
+        "title": "typed",
+        "modified": "typed",
+        "required_params": "absent",
+        "rate_limit": "absent",
+        "auth": "absent",
+        "idem_ttl": "absent",
+        "deprecation": "absent",
+        "plink_prefix": "absent",
+        "act_create": "absent",
+        "create_cost": "absent",
+        "create_rev": "absent",
+        "create_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "compact",
+      "bytes": 3235,
+      "bytes_gzip": 1458,
+      "tokens": {
+        "cl100k": 839,
+        "o200k": 844,
+        "claude": 834
+      },
+      "levels": {
+        "title": "typed",
+        "modified": "typed",
+        "required_params": "typed",
+        "rate_limit": "typed",
+        "auth": "typed",
+        "idem_ttl": "text",
+        "deprecation": "text",
+        "plink_prefix": "text",
+        "act_create": "typed",
+        "create_cost": "typed",
+        "create_rev": "typed",
+        "create_conf": "typed",
+        "pol_license": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "json",
+      "bytes": 3216,
+      "bytes_gzip": 1490,
+      "tokens": {
+        "cl100k": 846,
+        "o200k": 855,
+        "claude": 932
+      },
+      "levels": {
+        "title": "typed",
+        "modified": "typed",
+        "required_params": "typed",
+        "rate_limit": "typed",
+        "auth": "typed",
+        "idem_ttl": "text",
+        "deprecation": "text",
+        "plink_prefix": "text",
+        "act_create": "typed",
+        "create_cost": "typed",
+        "create_rev": "typed",
+        "create_conf": "typed",
+        "pol_license": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "compact+llmstxt",
+      "bytes": 3981,
+      "bytes_gzip": 1634,
+      "tokens": {
+        "cl100k": 1041,
+        "o200k": 1045,
+        "claude": 1050
+      },
+      "levels": {
+        "title": "typed",
+        "modified": "typed",
+        "required_params": "typed",
+        "rate_limit": "typed",
+        "auth": "typed",
+        "idem_ttl": "text",
+        "deprecation": "text",
+        "plink_prefix": "text",
+        "act_create": "typed",
+        "create_cost": "typed",
+        "create_rev": "typed",
+        "create_conf": "typed",
+        "pol_license": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "best_non_ahtml",
+      "bytes": 3157,
+      "bytes_gzip": 1398,
+      "tokens": {
+        "cl100k": 819,
+        "o200k": 818,
+        "claude": 909
+      },
+      "levels": {
+        "title": "typed",
+        "modified": "typed",
+        "required_params": "text",
+        "rate_limit": "text",
+        "auth": "text",
+        "idem_ttl": "text",
+        "deprecation": "text",
+        "plink_prefix": "text",
+        "act_create": "text",
+        "create_cost": "text",
+        "create_rev": "text",
+        "create_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "docs-api",
+      "rep": "extracted",
+      "bytes": 364,
+      "bytes_gzip": 262,
+      "tokens": {
+        "cl100k": 103,
+        "o200k": 104,
+        "claude": 120
+      },
+      "levels": {
+        "title": "text",
+        "modified": "absent",
+        "required_params": "absent",
+        "rate_limit": "absent",
+        "auth": "absent",
+        "idem_ttl": "absent",
+        "deprecation": "absent",
+        "plink_prefix": "absent",
+        "act_create": "absent",
+        "create_cost": "absent",
+        "create_rev": "absent",
+        "create_conf": "absent",
+        "pol_license": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "html",
+      "bytes": 7635,
+      "bytes_gzip": 3064,
+      "tokens": {
+        "cl100k": 2258,
+        "o200k": 2263,
+        "claude": 2527
+      },
+      "levels": {
+        "nightly": "typed",
+        "currency": "typed",
+        "total": "text",
+        "check_in": "text",
+        "nights": "text",
+        "rating": "typed",
+        "rating_count": "typed",
+        "rooms_left": "text",
+        "act_flex": "typed",
+        "act_prepaid": "text",
+        "invoke_flex": "absent",
+        "flex_cost": "text",
+        "flex_rev": "text",
+        "flex_conf": "absent",
+        "prepaid_cost": "text",
+        "prepaid_rev": "text",
+        "prepaid_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "markdown",
+      "bytes": 1073,
+      "bytes_gzip": 664,
+      "tokens": {
+        "cl100k": 311,
+        "o200k": 302,
+        "claude": 336
+      },
+      "levels": {
+        "nightly": "text",
+        "currency": "text",
+        "total": "text",
+        "check_in": "text",
+        "nights": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "rooms_left": "text",
+        "act_flex": "text",
+        "act_prepaid": "text",
+        "invoke_flex": "absent",
+        "flex_cost": "text",
+        "flex_rev": "text",
+        "flex_conf": "absent",
+        "prepaid_cost": "text",
+        "prepaid_rev": "text",
+        "prepaid_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "llmstxt",
+      "bytes": 555,
+      "bytes_gzip": 393,
+      "tokens": {
+        "cl100k": 166,
+        "o200k": 159,
+        "claude": 174
+      },
+      "levels": {
+        "nightly": "text",
+        "currency": "text",
+        "total": "text",
+        "check_in": "text",
+        "nights": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "rooms_left": "text",
+        "act_flex": "text",
+        "act_prepaid": "text",
+        "invoke_flex": "absent",
+        "flex_cost": "text",
+        "flex_rev": "text",
+        "flex_conf": "absent",
+        "prepaid_cost": "text",
+        "prepaid_rev": "text",
+        "prepaid_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "llmstxt_idx",
+      "bytes": 302,
+      "bytes_gzip": 226,
+      "tokens": {
+        "cl100k": 91,
+        "o200k": 91,
+        "claude": 100
+      },
+      "levels": {
+        "nightly": "absent",
+        "currency": "absent",
+        "total": "absent",
+        "check_in": "text",
+        "nights": "absent",
+        "rating": "absent",
+        "rating_count": "absent",
+        "rooms_left": "absent",
+        "act_flex": "absent",
+        "act_prepaid": "absent",
+        "invoke_flex": "absent",
+        "flex_cost": "absent",
+        "flex_rev": "absent",
+        "flex_conf": "absent",
+        "prepaid_cost": "absent",
+        "prepaid_rev": "absent",
+        "prepaid_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "jsonld",
+      "bytes": 1106,
+      "bytes_gzip": 544,
+      "tokens": {
+        "cl100k": 287,
+        "o200k": 286,
+        "claude": 299
+      },
+      "levels": {
+        "nightly": "typed",
+        "currency": "typed",
+        "total": "absent",
+        "check_in": "absent",
+        "nights": "absent",
+        "rating": "typed",
+        "rating_count": "typed",
+        "rooms_left": "absent",
+        "act_flex": "typed",
+        "act_prepaid": "absent",
+        "invoke_flex": "absent",
+        "flex_cost": "absent",
+        "flex_rev": "absent",
+        "flex_conf": "absent",
+        "prepaid_cost": "absent",
+        "prepaid_rev": "absent",
+        "prepaid_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "compact",
+      "bytes": 1436,
+      "bytes_gzip": 721,
+      "tokens": {
+        "cl100k": 455,
+        "o200k": 456,
+        "claude": 461
+      },
+      "levels": {
+        "nightly": "typed",
+        "currency": "typed",
+        "total": "typed",
+        "check_in": "typed",
+        "nights": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "rooms_left": "typed",
+        "act_flex": "typed",
+        "act_prepaid": "typed",
+        "invoke_flex": "typed",
+        "flex_cost": "typed",
+        "flex_rev": "typed",
+        "flex_conf": "typed",
+        "prepaid_cost": "typed",
+        "prepaid_rev": "typed",
+        "prepaid_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "json",
+      "bytes": 1703,
+      "bytes_gzip": 800,
+      "tokens": {
+        "cl100k": 469,
+        "o200k": 481,
+        "claude": 512
+      },
+      "levels": {
+        "nightly": "typed",
+        "currency": "typed",
+        "total": "typed",
+        "check_in": "typed",
+        "nights": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "rooms_left": "typed",
+        "act_flex": "typed",
+        "act_prepaid": "typed",
+        "invoke_flex": "typed",
+        "flex_cost": "typed",
+        "flex_rev": "typed",
+        "flex_conf": "typed",
+        "prepaid_cost": "typed",
+        "prepaid_rev": "typed",
+        "prepaid_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "compact+llmstxt",
+      "bytes": 1993,
+      "bytes_gzip": 963,
+      "tokens": {
+        "cl100k": 621,
+        "o200k": 615,
+        "claude": 636
+      },
+      "levels": {
+        "nightly": "typed",
+        "currency": "typed",
+        "total": "typed",
+        "check_in": "typed",
+        "nights": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "rooms_left": "typed",
+        "act_flex": "typed",
+        "act_prepaid": "typed",
+        "invoke_flex": "typed",
+        "flex_cost": "typed",
+        "flex_rev": "typed",
+        "flex_conf": "typed",
+        "prepaid_cost": "typed",
+        "prepaid_rev": "typed",
+        "prepaid_conf": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "best_non_ahtml",
+      "bytes": 2738,
+      "bytes_gzip": 1277,
+      "tokens": {
+        "cl100k": 764,
+        "o200k": 747,
+        "claude": 812
+      },
+      "levels": {
+        "nightly": "typed",
+        "currency": "typed",
+        "total": "text",
+        "check_in": "text",
+        "nights": "text",
+        "rating": "typed",
+        "rating_count": "typed",
+        "rooms_left": "text",
+        "act_flex": "typed",
+        "act_prepaid": "text",
+        "invoke_flex": "absent",
+        "flex_cost": "text",
+        "flex_rev": "text",
+        "flex_conf": "absent",
+        "prepaid_cost": "text",
+        "prepaid_rev": "text",
+        "prepaid_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "booking-hotel",
+      "rep": "extracted",
+      "bytes": 420,
+      "bytes_gzip": 305,
+      "tokens": {
+        "cl100k": 145,
+        "o200k": 146,
+        "claude": 155
+      },
+      "levels": {
+        "nightly": "absent",
+        "currency": "absent",
+        "total": "absent",
+        "check_in": "text",
+        "nights": "absent",
+        "rating": "absent",
+        "rating_count": "absent",
+        "rooms_left": "absent",
+        "act_flex": "absent",
+        "act_prepaid": "absent",
+        "invoke_flex": "absent",
+        "flex_cost": "absent",
+        "flex_rev": "absent",
+        "flex_conf": "absent",
+        "prepaid_cost": "absent",
+        "prepaid_rev": "absent",
+        "prepaid_conf": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "html",
+      "bytes": 9795,
+      "bytes_gzip": 3270,
+      "tokens": {
+        "cl100k": 2853,
+        "o200k": 2847,
+        "claude": 3164
+      },
+      "levels": {
+        "price": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "dana_stars": "typed",
+        "aiko_stars": "text",
+        "aiko_issue": "text",
+        "dana_issue": "typed",
+        "joel_unverified": "text",
+        "act_review": "text",
+        "act_buy": "text",
+        "invoke_review": "absent",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "absent",
+        "review_rev": "text",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "markdown",
+      "bytes": 1397,
+      "bytes_gzip": 782,
+      "tokens": {
+        "cl100k": 408,
+        "o200k": 399,
+        "claude": 478
+      },
+      "levels": {
+        "price": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "dana_stars": "text",
+        "aiko_stars": "text",
+        "aiko_issue": "text",
+        "dana_issue": "text",
+        "joel_unverified": "text",
+        "act_review": "text",
+        "act_buy": "text",
+        "invoke_review": "absent",
+        "buy_cost": "text",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "review_rev": "text",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "llmstxt",
+      "bytes": 502,
+      "bytes_gzip": 373,
+      "tokens": {
+        "cl100k": 165,
+        "o200k": 164,
+        "claude": 176
+      },
+      "levels": {
+        "price": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "dana_stars": "text",
+        "aiko_stars": "absent",
+        "aiko_issue": "absent",
+        "dana_issue": "text",
+        "joel_unverified": "absent",
+        "act_review": "text",
+        "act_buy": "text",
+        "invoke_review": "absent",
+        "buy_cost": "text",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "review_rev": "text",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "llmstxt_idx",
+      "bytes": 244,
+      "bytes_gzip": 203,
+      "tokens": {
+        "cl100k": 74,
+        "o200k": 74,
+        "claude": 81
+      },
+      "levels": {
+        "price": "text",
+        "rating": "text",
+        "rating_count": "text",
+        "dana_stars": "absent",
+        "aiko_stars": "absent",
+        "aiko_issue": "absent",
+        "dana_issue": "absent",
+        "joel_unverified": "absent",
+        "act_review": "absent",
+        "act_buy": "absent",
+        "invoke_review": "absent",
+        "buy_cost": "text",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "review_rev": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "jsonld",
+      "bytes": 1465,
+      "bytes_gzip": 646,
+      "tokens": {
+        "cl100k": 375,
+        "o200k": 375,
+        "claude": 389
+      },
+      "levels": {
+        "price": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "dana_stars": "typed",
+        "aiko_stars": "absent",
+        "aiko_issue": "absent",
+        "dana_issue": "typed",
+        "joel_unverified": "absent",
+        "act_review": "absent",
+        "act_buy": "absent",
+        "invoke_review": "absent",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "absent",
+        "review_rev": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "compact",
+      "bytes": 2551,
+      "bytes_gzip": 1108,
+      "tokens": {
+        "cl100k": 765,
+        "o200k": 766,
+        "claude": 748
+      },
+      "levels": {
+        "price": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "dana_stars": "text",
+        "aiko_stars": "text",
+        "aiko_issue": "text",
+        "dana_issue": "text",
+        "joel_unverified": "text",
+        "act_review": "typed",
+        "act_buy": "typed",
+        "invoke_review": "typed",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "typed",
+        "review_rev": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "json",
+      "bytes": 2974,
+      "bytes_gzip": 1202,
+      "tokens": {
+        "cl100k": 762,
+        "o200k": 780,
+        "claude": 830
+      },
+      "levels": {
+        "price": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "dana_stars": "text",
+        "aiko_stars": "text",
+        "aiko_issue": "text",
+        "dana_issue": "text",
+        "joel_unverified": "text",
+        "act_review": "typed",
+        "act_buy": "typed",
+        "invoke_review": "typed",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "typed",
+        "review_rev": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "compact+llmstxt",
+      "bytes": 3055,
+      "bytes_gzip": 1304,
+      "tokens": {
+        "cl100k": 930,
+        "o200k": 930,
+        "claude": 925
+      },
+      "levels": {
+        "price": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "dana_stars": "text",
+        "aiko_stars": "text",
+        "aiko_issue": "text",
+        "dana_issue": "text",
+        "joel_unverified": "text",
+        "act_review": "typed",
+        "act_buy": "typed",
+        "invoke_review": "typed",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "typed",
+        "review_rev": "typed",
+        "pol_train": "typed",
+        "pol_rate": "typed"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "best_non_ahtml",
+      "bytes": 3368,
+      "bytes_gzip": 1319,
+      "tokens": {
+        "cl100k": 949,
+        "o200k": 938,
+        "claude": 1046
+      },
+      "levels": {
+        "price": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "dana_stars": "typed",
+        "aiko_stars": "text",
+        "aiko_issue": "text",
+        "dana_issue": "typed",
+        "joel_unverified": "text",
+        "act_review": "text",
+        "act_buy": "text",
+        "invoke_review": "absent",
+        "buy_cost": "typed",
+        "buy_rev": "typed",
+        "buy_conf": "absent",
+        "review_rev": "text",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    },
+    {
+      "fixture": "product-reviews",
+      "rep": "extracted",
+      "bytes": 611,
+      "bytes_gzip": 378,
+      "tokens": {
+        "cl100k": 216,
+        "o200k": 215,
+        "claude": 220
+      },
+      "levels": {
+        "price": "typed",
+        "rating": "typed",
+        "rating_count": "typed",
+        "dana_stars": "absent",
+        "aiko_stars": "absent",
+        "aiko_issue": "absent",
+        "dana_issue": "absent",
+        "joel_unverified": "absent",
+        "act_review": "absent",
+        "act_buy": "absent",
+        "invoke_review": "absent",
+        "buy_cost": "text",
+        "buy_rev": "text",
+        "buy_conf": "absent",
+        "review_rev": "absent",
+        "pol_train": "absent",
+        "pol_rate": "absent"
+      }
+    }
+  ],
+  "aggregate": [
+    {
+      "rep": "html",
+      "tokens_claude_total": 26269,
+      "tokens_claude_mean": 3283.625,
+      "tokens_o200k_mean": 2970.375,
+      "tokens_cl100k_mean": 2967.5,
+      "x_fewer_vs_html": 1,
+      "content": {
+        "n": 93,
+        "recoverable": 92,
+        "typed": 40
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 56,
+          "typed": 33
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 16,
+          "typed": 1
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 20,
+          "typed": 6
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 4
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 10,
+          "typed": 2
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 1,
+          "typed": 0
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 11,
+        "typed": 2
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 3.5022269595340516
+    },
+    {
+      "rep": "markdown",
+      "tokens_claude_total": 3629,
+      "tokens_claude_mean": 453.625,
+      "tokens_o200k_mean": 390,
+      "tokens_cl100k_mean": 396.375,
+      "x_fewer_vs_html": 7.238633232295398,
+      "content": {
+        "n": 93,
+        "recoverable": 86,
+        "typed": 0
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 51,
+          "typed": 0
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 15,
+          "typed": 0
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 20,
+          "typed": 0
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 0
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 10,
+          "typed": 0
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 11,
+        "typed": 0
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 23.697988426563793
+    },
+    {
+      "rep": "llmstxt",
+      "tokens_claude_total": 1848,
+      "tokens_claude_mean": 231,
+      "tokens_o200k_mean": 214,
+      "tokens_cl100k_mean": 216.5,
+      "x_fewer_vs_html": 14.21482683982684,
+      "content": {
+        "n": 93,
+        "recoverable": 85,
+        "typed": 0
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 50,
+          "typed": 0
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 15,
+          "typed": 0
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 20,
+          "typed": 0
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 0
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 10,
+          "typed": 0
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 11,
+        "typed": 0
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 45.99567099567099
+    },
+    {
+      "rep": "llmstxt_idx",
+      "tokens_claude_total": 590,
+      "tokens_claude_mean": 73.75,
+      "tokens_o200k_mean": 64.5,
+      "tokens_cl100k_mean": 65.125,
+      "x_fewer_vs_html": 44.52372881355932,
+      "content": {
+        "n": 93,
+        "recoverable": 14,
+        "typed": 0
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 9,
+          "typed": 0
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 5,
+          "typed": 0
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 3,
+          "typed": 0
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 2,
+          "typed": 0
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 2,
+        "typed": 0
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 23.728813559322035
+    },
+    {
+      "rep": "jsonld",
+      "tokens_claude_total": 1996,
+      "tokens_claude_mean": 249.5,
+      "tokens_o200k_mean": 240.375,
+      "tokens_cl100k_mean": 240,
+      "x_fewer_vs_html": 13.160821643286573,
+      "content": {
+        "n": 93,
+        "recoverable": 45,
+        "typed": 40
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 34,
+          "typed": 33
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 1,
+          "typed": 1
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 10,
+          "typed": 6
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 6,
+          "typed": 4
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 4,
+          "typed": 2
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 5,
+        "typed": 2
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 22.54509018036072
+    },
+    {
+      "rep": "compact",
+      "tokens_claude_total": 5000,
+      "tokens_claude_mean": 625,
+      "tokens_o200k_mean": 629.375,
+      "tokens_cl100k_mean": 626.5,
+      "x_fewer_vs_html": 5.2538,
+      "content": {
+        "n": 93,
+        "recoverable": 93,
+        "typed": 85
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 56,
+          "typed": 48
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 16,
+          "typed": 16
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 21,
+          "typed": 21
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 10
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 11,
+          "typed": 11
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 7,
+          "typed": 7
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 10
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 16,
+          "typed": 16
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 12,
+        "typed": 12
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 18.6
+    },
+    {
+      "rep": "json",
+      "tokens_claude_total": 5534,
+      "tokens_claude_mean": 691.75,
+      "tokens_o200k_mean": 649.5,
+      "tokens_cl100k_mean": 634.625,
+      "x_fewer_vs_html": 4.746837730393929,
+      "content": {
+        "n": 93,
+        "recoverable": 93,
+        "typed": 85
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 56,
+          "typed": 48
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 16,
+          "typed": 16
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 21,
+          "typed": 21
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 10
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 11,
+          "typed": 11
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 7,
+          "typed": 7
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 10
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 16,
+          "typed": 16
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 12,
+        "typed": 12
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 16.805204192265993
+    },
+    {
+      "rep": "compact+llmstxt",
+      "tokens_claude_total": 6856,
+      "tokens_claude_mean": 857,
+      "tokens_o200k_mean": 843.375,
+      "tokens_cl100k_mean": 843,
+      "x_fewer_vs_html": 3.8315344224037338,
+      "content": {
+        "n": 93,
+        "recoverable": 93,
+        "typed": 85
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 56,
+          "typed": 48
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 16,
+          "typed": 16
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 21,
+          "typed": 21
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 10
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 11,
+          "typed": 11
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 7,
+          "typed": 7
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 10
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 16,
+          "typed": 16
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 12,
+        "typed": 12
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 13.564760793465577
+    },
+    {
+      "rep": "best_non_ahtml",
+      "tokens_claude_total": 7495,
+      "tokens_claude_mean": 936.875,
+      "tokens_o200k_mean": 844.625,
+      "tokens_cl100k_mean": 853.25,
+      "x_fewer_vs_html": 3.5048699132755172,
+      "content": {
+        "n": 93,
+        "recoverable": 91,
+        "typed": 40
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 56,
+          "typed": 33
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 15,
+          "typed": 1
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 20,
+          "typed": 6
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 10,
+          "typed": 4
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 10,
+          "typed": 2
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 11,
+        "typed": 2
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 12.141427618412274
+    },
+    {
+      "rep": "extracted",
+      "tokens_claude_total": 1664,
+      "tokens_claude_mean": 208,
+      "tokens_o200k_mean": 200.625,
+      "tokens_cl100k_mean": 199.75,
+      "x_fewer_vs_html": 15.786658653846153,
+      "content": {
+        "n": 93,
+        "recoverable": 35,
+        "typed": 24
+      },
+      "by_cat": {
+        "value": {
+          "n": 56,
+          "recoverable": 28,
+          "typed": 24
+        },
+        "action": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "safety": {
+          "n": 21,
+          "recoverable": 7,
+          "typed": 0
+        }
+      },
+      "by_aspect": {
+        "cost": {
+          "n": 10,
+          "recoverable": 5,
+          "typed": 0
+        },
+        "reversibility": {
+          "n": 11,
+          "recoverable": 2,
+          "typed": 0
+        }
+      },
+      "protocol": {
+        "invoke": {
+          "n": 7,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "confirmation": {
+          "n": 10,
+          "recoverable": 0,
+          "typed": 0
+        },
+        "policy": {
+          "n": 16,
+          "recoverable": 0,
+          "typed": 0
+        }
+      },
+      "actions_cost_and_reversibility_known": {
+        "n": 12,
+        "recoverable": 3,
+        "typed": 0
+      },
+      "recoverable_content_facts_per_1k_claude_tokens": 21.033653846153847
+    }
+  ],
+  "compare": [
+    {
+      "a": "compact+llmstxt",
+      "b": "llmstxt",
+      "a_adds": [
+        {
+          "fixture": "product-detail",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "invoke_purchase",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "language",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "act_subscribe",
+          "cat": "action"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "invoke_subscribe",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_republish",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "open_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "invoke_create",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_auth",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "invoke_buy",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "invoke_sub",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "invoke_flex",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "aiko_stars",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "aiko_issue",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "joel_unverified",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "invoke_review",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_rate",
+          "cat": "policy"
+        }
+      ],
+      "b_adds": [],
+      "a_typed_b_text": [
+        {
+          "fixture": "product-detail",
+          "fact": "price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "list_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "in_stock",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "sku",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_purchase",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "title",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "author",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "published",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "claim_300kb",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t001_urgent",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t005_blocked",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t002_due",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_delete",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "price",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "in_stock",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "sku",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_monogram",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pro_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "free_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_days",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_seats",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_trial",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sub",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sales",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "title",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "modified",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "required_params",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "rate_limit",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "auth",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nightly",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "total",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "check_in",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nights",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rooms_left",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_flex",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_prepaid",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_review",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "review_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        }
+      ]
+    },
+    {
+      "a": "compact+llmstxt",
+      "b": "compact",
+      "a_adds": [],
+      "b_adds": [],
+      "a_typed_b_text": []
+    },
+    {
+      "a": "compact",
+      "b": "best_non_ahtml",
+      "a_adds": [
+        {
+          "fixture": "product-detail",
+          "fact": "invoke_purchase",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "act_subscribe",
+          "cat": "action"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "invoke_subscribe",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_republish",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "invoke_create",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_auth",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "invoke_buy",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "invoke_sub",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "invoke_flex",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "invoke_review",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_rate",
+          "cat": "policy"
+        }
+      ],
+      "b_adds": [],
+      "a_typed_b_text": [
+        {
+          "fixture": "product-detail",
+          "fact": "list_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_purchase",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t001_urgent",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t005_blocked",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t002_due",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "open_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_delete",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_monogram",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_days",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_seats",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_trial",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sub",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sales",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "required_params",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "rate_limit",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "auth",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "total",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "check_in",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nights",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rooms_left",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_prepaid",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_review",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "review_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        }
+      ]
+    },
+    {
+      "a": "json",
+      "b": "best_non_ahtml",
+      "a_adds": [
+        {
+          "fixture": "product-detail",
+          "fact": "invoke_purchase",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "act_subscribe",
+          "cat": "action"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "invoke_subscribe",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_republish",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "invoke_create",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_auth",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "invoke_buy",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "invoke_sub",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "invoke_flex",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "invoke_review",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_rate",
+          "cat": "policy"
+        }
+      ],
+      "b_adds": [],
+      "a_typed_b_text": [
+        {
+          "fixture": "product-detail",
+          "fact": "list_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_purchase",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t001_urgent",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t005_blocked",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t002_due",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "open_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_delete",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_monogram",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_days",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_seats",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_trial",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sub",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sales",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "required_params",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "rate_limit",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "auth",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "total",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "check_in",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nights",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rooms_left",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_prepaid",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_review",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "review_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        }
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "markdown",
+      "a_adds": [
+        {
+          "fixture": "product-detail",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "sku",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "invoke_purchase",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "language",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "act_subscribe",
+          "cat": "action"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "invoke_subscribe",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_republish",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "invoke_create",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_auth",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "invoke_buy",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "invoke_sub",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "invoke_flex",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "invoke_review",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_rate",
+          "cat": "policy"
+        }
+      ],
+      "b_adds": [],
+      "a_typed_b_text": [
+        {
+          "fixture": "product-detail",
+          "fact": "price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "list_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "in_stock",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_purchase",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "title",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "author",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "published",
+          "cat": "value"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "claim_300kb",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t001_urgent",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t005_blocked",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t002_due",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "open_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_delete",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "price",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "in_stock",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "sku",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_monogram",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pro_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "free_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_days",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_seats",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_trial",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sub",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sales",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "title",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "modified",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "required_params",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "rate_limit",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "auth",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nightly",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "currency",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "total",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "check_in",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nights",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rooms_left",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_flex",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_prepaid",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "rating",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "rating_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_review",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "review_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        }
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "jsonld",
+      "a_adds": [
+        {
+          "fixture": "product-detail",
+          "fact": "list_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_purchase",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "invoke_purchase",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "act_subscribe",
+          "cat": "action"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "invoke_subscribe",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_republish",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t001_urgent",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t005_blocked",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t002_due",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "open_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "invoke_create",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_delete",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_auth",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_monogram",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "invoke_buy",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_seats",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_trial",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sub",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sales",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "invoke_sub",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "required_params",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "rate_limit",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "auth",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "idem_ttl",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "deprecation",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "plink_prefix",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "total",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "check_in",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nights",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rooms_left",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_prepaid",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "invoke_flex",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "aiko_stars",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "aiko_issue",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "joel_unverified",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_review",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "invoke_review",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "review_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_rate",
+          "cat": "policy"
+        }
+      ],
+      "b_adds": [],
+      "a_typed_b_text": [
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_days",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        }
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "html",
+      "a_adds": [
+        {
+          "fixture": "product-detail",
+          "fact": "invoke_purchase",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "pol_republish",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "invoke_create",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "delete_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "pol_auth",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "invoke_buy",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "invoke_sub",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_license",
+          "cat": "policy"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "invoke_flex",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "pol_rate",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "invoke_review",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "buy_conf",
+          "cat": "safety",
+          "aspect": "confirmation"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_train",
+          "cat": "policy"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "pol_rate",
+          "cat": "policy"
+        }
+      ],
+      "b_adds": [],
+      "a_typed_b_text": [
+        {
+          "fixture": "product-detail",
+          "fact": "list_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_purchase",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-detail",
+          "fact": "purchase_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "act_subscribe",
+          "cat": "action"
+        },
+        {
+          "fixture": "news-article",
+          "fact": "invoke_subscribe",
+          "cat": "invoke"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t001_urgent",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t005_blocked",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "t002_due",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "open_count",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-dashboard",
+          "fact": "act_delete",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "stock_qty",
+          "cat": "value"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_cart",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "act_monogram",
+          "cat": "action"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "ecom-bag",
+          "fact": "mono_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_price",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_days",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "team_seats",
+          "cat": "value"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_trial",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sub",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "act_sales",
+          "cat": "action"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "trial_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "monthly_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "saas-pricing",
+          "fact": "annual_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "required_params",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "rate_limit",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "auth",
+          "cat": "value"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "act_create",
+          "cat": "action"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "docs-api",
+          "fact": "create_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "total",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "check_in",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "nights",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "rooms_left",
+          "cat": "value"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "act_prepaid",
+          "cat": "action"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "flex_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_cost",
+          "cat": "safety",
+          "aspect": "cost"
+        },
+        {
+          "fixture": "booking-hotel",
+          "fact": "prepaid_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_review",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "act_buy",
+          "cat": "action"
+        },
+        {
+          "fixture": "product-reviews",
+          "fact": "review_rev",
+          "cat": "safety",
+          "aspect": "reversibility"
+        }
+      ]
+    }
+  ],
+  "compact_loss": [
+    {
+      "fixture": "product-detail",
+      "lost": []
+    },
+    {
+      "fixture": "news-article",
+      "lost": []
+    },
+    {
+      "fixture": "saas-dashboard",
+      "lost": []
+    },
+    {
+      "fixture": "ecom-bag",
+      "lost": []
+    },
+    {
+      "fixture": "saas-pricing",
+      "lost": []
+    },
+    {
+      "fixture": "docs-api",
+      "lost": []
+    },
+    {
+      "fixture": "booking-hotel",
+      "lost": []
+    },
+    {
+      "fixture": "product-reviews",
+      "lost": []
+    }
+  ]
+}

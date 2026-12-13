@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
+import { pageOg, clip160, SITE_URL, ldJson } from '@/lib/site';
 import { COMPARISONS, COMPARISON_SLUGS } from '@/lib/comparisons';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -16,16 +15,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!c) return {};
   return {
     title: c.title,
-    description: c.description,
+    description: clip160(c.description),
     alternates: { canonical: `/vs/${slug}` },
-    openGraph: { title: c.title, description: c.description, type: 'article' },
+    openGraph: pageOg(`/vs/${slug}`, c.title, clip160(c.description), 'article'),
   };
+}
+
+function Cell({ v, us }: { v: string; us?: boolean }) {
+  if (!v.startsWith('✓')) return <span className={v === 'No' ? 'vs-no' : undefined}>{v}</span>;
+  const rest = v.slice(1).trim();
+  return <><span className={us ? 'vs-tick us' : 'vs-tick'} aria-hidden="true">&#10003;</span><span className="sr-only">Yes</span>{rest && <span className="vs-note"> {rest}</span>}</>;
 }
 
 export default async function VsPage({ params }: Params) {
   const { slug } = await params;
   const c = COMPARISONS[slug];
   if (!c) notFound();
+
+  const ticks = c.rows.filter((r) => r[2].startsWith('✓')).length;
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -49,23 +56,37 @@ export default async function VsPage({ params }: Params) {
     ],
   };
 
+  const crumbs = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [['Home', SITE_URL], [c.title, `${SITE_URL}/vs/${slug}`]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+  };
+
   return (
     <>
-      <Header />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <main>
+      <main id="main">
         <section className="section tall">
-          <div className="container" style={{ maxWidth: '64ch' }}>
-            <div className="eyebrow">AHTML vs {c.competitor}</div>
-            <h1 style={{ fontSize: 'clamp(40px, 6vw, 80px)' }}>{c.title.replace(/^AHTML vs [^—]+— /, '')}</h1>
-            <p className="lede" style={{ marginTop: 32 }}>{c.oneLiner}</p>
-            <p style={{ marginTop: 24, color: 'var(--ink-2)' }}>{c.positioning}</p>
-            <div style={{ marginTop: 32, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <a className="btn" href="/#install">Install AHTML</a>
-              <a className="btn ghost" href={c.competitorUrl} rel="noopener noreferrer">
-                {c.competitor} →
-              </a>
+          <div className="container page-hero">
+            <div className="page-hero-main">
+              <div className="eyebrow">AHTML vs {c.competitor}</div>
+              <h1 className="page-h1">{c.title.replace(/^AHTML vs [^:]+: /, '')}</h1>
+              <p className="lede" style={{ marginTop: 28 }}>{c.oneLiner}</p>
+              <p style={{ marginTop: 20, color: 'var(--ink-2)' }}>{c.positioning}</p>
+              <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <a className="btn" href="/#install">Install AHTML</a>
+                <a className="btn ghost" href={c.competitorUrl} rel="noopener noreferrer">
+                  {c.competitor} &rarr;
+                </a>
+              </div>
             </div>
+            <aside className="page-hero-side">
+              <div className="ph-card ph-verdict">
+                <p className="ph-v-label">The short verdict</p>
+                <div className="ph-v-row"><h2>{c.competitor}</h2><p>{c.whenToUseThem[0]}</p></div>
+                <div className="ph-v-row ph-v-us"><h2>AHTML</h2><p>{c.whenToUseAhtml[0]}</p></div>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -73,24 +94,27 @@ export default async function VsPage({ params }: Params) {
           <div className="container">
             <div className="kicker">Feature-by-feature</div>
             <h2 style={{ marginTop: 12, marginBottom: 32 }}>The honest table.</h2>
-            <table className="bench-table">
+            <p className="vs-verdict"><em>{ticks}</em> of {c.rows.length} rows<span>ticked by AHTML</span></p>
+            <div className="table-scroll">
+            <table className="bench-table vs-table">
               <thead>
                 <tr>
-                  <th></th>
-                  <th>{c.competitor}</th>
-                  <th>AHTML</th>
+                  <th scope="col"><span className="sr-only">Feature</span></th>
+                  <th scope="col">{c.competitor}</th>
+                  <th scope="col" className="vs-us">AHTML</th>
                 </tr>
               </thead>
               <tbody>
                 {c.rows.map(([feature, them, ahtml], i) => (
                   <tr key={i}>
-                    <td>{feature}</td>
-                    <td>{them}</td>
-                    <td>{ahtml}</td>
+                    <th scope="row">{feature}</th>
+                    <td><Cell v={them} /></td>
+                    <td className="vs-us"><Cell v={ahtml} us /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </section>
 
@@ -136,7 +160,6 @@ export default async function VsPage({ params }: Params) {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

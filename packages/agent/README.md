@@ -1,5 +1,7 @@
 # @ahtmljs/agent
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=agent) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 Typed HTTP client for AI agents that fetch AHTML-emitting sites — ETag cache, request coalescing, typed errors, retry with backoff, streaming snapshots, dry-run actions, and real tokenizer measurement.
 
 [![npm version](https://img.shields.io/npm/v/@ahtmljs/agent.svg)](https://www.npmjs.com/package/@ahtmljs/agent)
@@ -84,6 +86,17 @@ const json = await client.fetch(url, { format: 'json' });
 ```
 
 Subsequent fetches send `If-None-Match: <etag>` automatically. If the server has a `?since=<etag>` diff endpoint, the client uses it transparently — same shape on return, far less wire.
+
+## Reading sites that haven't adopted AHTML
+
+```ts
+const page = await client.fetchPage('https://docs.example.com/guide');
+page.provenance; // 'authoritative' (served AHTML) | 'extracted' (everything else)
+page.via;        // 'ahtml' | 'ucp' | 'jsonld' | 'markdown' | 'llms_txt'
+page.surfaces;   // which agent surfaces the site exposed
+```
+
+`fetchPage()` reads whatever already exists — `Accept: text/markdown` / `.md` routes, `llms.txt`, JSON-LD / OpenGraph / microdata, a UCP catalog — as read-only `Document` / `Product` entities, never `actions`. Every request is SSRF-guarded (`allowPrivateNetwork` to opt out), size-capped and time-boxed; `sources` limits what is tried. See [`docs/universal-reader.md`](https://github.com/DibbayajyotiRoy/AHTML/blob/main/docs/universal-reader.md).
 
 ## Streaming snapshots (v0.7)
 
@@ -249,7 +262,7 @@ Node 20+, Bun, Deno, Cloudflare Workers, Vercel Edge. ESM-only. Zero `node:*` im
 
 ## Where this sits
 
-`@ahtmljs/agent` is the client half of [AHTML](https://github.com/DibbayajyotiRoy/AHTML) — a small standard that turns any website into an MCP server, an OpenAPI 3.1 provider, a JSON-LD source, an `llms.txt` publisher, and a token-optimal semantic snapshot endpoint from one Next.js or Vite plugin. If you currently use `cheerio` + `readability` + a homegrown crawler to feed pages to GPT or Claude, this replaces all of it — and the site you're crawling only had to publish AHTML once.
+`@ahtmljs/agent` is the client half of [AHTML](https://github.com/DibbayajyotiRoy/AHTML) — a small standard that gives any website an MCP tool catalog and live MCP endpoint, an OpenAPI 3.1 provider, a JSON-LD source, an `llms.txt` publisher, and a token-optimal semantic snapshot endpoint from one Next.js or Vite plugin. If you currently use `cheerio` + `readability` + a homegrown crawler to feed pages to GPT or Claude, this replaces all of it — and the site you're crawling only had to publish AHTML once.
 
 ## Search keywords / Related
 

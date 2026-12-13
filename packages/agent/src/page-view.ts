@@ -1,9 +1,29 @@
-import type { Snapshot, Entity, Product, Document, Task, Profile, Action } from '@ahtmljs/schema';
+import type { Snapshot, Entity, Product, Document, Task, Profile, Action, ProvenanceVia } from '@ahtmljs/schema';
 
 export type ProvenanceSource = 'authoritative' | 'extracted';
 
+/**
+ * An existing web surface the universal reader can read from.
+ * Same vocabulary as `snapshot.provenance.via`.
+ */
+export type SurfaceName = ProvenanceVia;
+
+/** What the universal reader found for one surface. See `PageView.surfaces`. */
+export interface SurfaceReport {
+  surface: SurfaceName;
+  /** The surface exists at this site/URL (e.g. a 200 with the right content type). */
+  found: boolean;
+  /** Its data made it into `page.snapshot`. `found && !used` means it was seen but yielded nothing readable. */
+  used: boolean;
+  /** Where it was read from. */
+  url?: string;
+  /** Short human-readable reason (why not found / not used). Never page content. */
+  detail?: string;
+}
+
 export interface PageViewOptions {
   provenance?: ProvenanceSource;
+  surfaces?: SurfaceReport[];
 }
 
 /**
@@ -15,15 +35,25 @@ export interface PageViewOptions {
  *   page.documents  // Document[]
  *   page.actions    // Action[]
  *   page.provenance // 'authoritative' | 'extracted'
+ *   page.via        // 'ahtml' | 'ucp' | 'markdown' | 'llms_txt' | 'jsonld' | undefined
+ *   page.surfaces   // which agent surfaces the site exposed
  */
 export class PageView {
   readonly provenance: ProvenanceSource;
+  /** Every surface the universal reader probed, found or not. Empty for views built by hand. */
+  readonly surfaces: SurfaceReport[];
 
   constructor(
     readonly snapshot: Snapshot,
     opts: PageViewOptions = {},
   ) {
     this.provenance = opts.provenance ?? (snapshot.provenance?.source ?? 'authoritative');
+    this.surfaces = opts.surfaces ?? [];
+  }
+
+  /** The highest-precedence surface that contributed data (`'ahtml'` for authoritative views). */
+  get via(): SurfaceName | undefined {
+    return this.snapshot.provenance?.via ?? (this.provenance === 'authoritative' ? 'ahtml' : undefined);
   }
 
   get products(): Product[] {

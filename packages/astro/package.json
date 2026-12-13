@@ -34,7 +34,7 @@
     "url": "git+https://github.com/DibbayajyotiRoy/AHTML.git",
     "directory": "packages/astro"
   },
-  "homepage": "https://github.com/DibbayajyotiRoy/AHTML#readme",
+  "homepage": "https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=package&utm_campaign=astro",
   "bugs": {
     "url": "https://github.com/DibbayajyotiRoy/AHTML/issues",
     "email": "rdibbayajyoti@gmail.com"
@@ -48,7 +48,9 @@
     "ahtml",
     "astro",
     "agent-web",
-    "ai"
+    "ai",
+    "astro-integration",
+    "withastro"
   ],
   "engines": {
     "node": ">=18"

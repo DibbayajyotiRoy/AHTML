@@ -17,6 +17,7 @@ import {
   mergeExtractions,
 } from '@ahtmljs/extract';
 import { fetchHtml, headOk } from '../fetch.js';
+import { pageTypeFor } from '../page-type.js';
 
 const USE_COLOR =
   typeof process !== 'undefined' &&
@@ -66,7 +67,7 @@ export async function runAnalyze(url: string): Promise<number> {
   const merged = mergeExtractions([dataAttrs, schemaOrg, microdata, openGraph]);
 
   // Build snapshot + compact
-  const pageType = (merged.page_type as Parameters<typeof snapshot>[1]) ?? 'generic';
+  const pageType = pageTypeFor(merged);
   let builder = snapshot(url, pageType);
   for (const entity of merged.entities) builder = builder.add(entity);
   for (const action of merged.actions) builder = builder.action(action);

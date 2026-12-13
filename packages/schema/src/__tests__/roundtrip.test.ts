@@ -588,3 +588,87 @@ describe('compact round-trip — property fuzz', () => {
     );
   });
 });
+
+describe('compact round-trip — policy.content_signals + reversible.policy (additive lines)', () => {
+  const rt = (s: ReturnType<ReturnType<typeof snapshot>['build']>) => fromCompact(toCompact(s));
+  const rev = (r: NonNullable<Action['reversible']>) =>
+    snapshot('https://x.com/c', 'checkout').action({ id: 'a', reversible: r }).build();
+
+  test('policy.content_signals survives (full and partial sets)', () => {
+    const full = { search: 'allowed', ai_input: 'allowed', ai_train: 'denied' } as const;
+    const a = snapshot('https://x.com/', 'home').policy({ agents_welcome: true, content_signals: full }).build();
+    assert.match(toCompact(a), /^ {2}content_signals: search=allowed ai_input=allowed ai_train=denied$/m);
+    assert.deepEqual(rt(a).policy?.content_signals, full);
+
+    const partial = snapshot('https://x.com/', 'home')
+      .policy({ agents_welcome: true, content_signals: { ai_train: 'denied' } })
+      .build();
+    assert.deepEqual(rt(partial).policy?.content_signals, { ai_train: 'denied' });
+  });
+
+  test('reversible: false keeps its policy (own line; the "reversible: no" line is unchanged)', () => {
+    const s = rev({ reversible: false, policy: 'final_sale' });
+    const text = toCompact(s);
+    assert.match(text, /^ {2}reversible: no\n {2}reversible_policy: final_sale$/m);
+    assert.deepEqual(rt(s).actions[0]!.reversible, { reversible: false, policy: 'final_sale' });
+  });
+
+  test('policy-only reversible is not read back as a window', () => {
+    const s = rev({ reversible: true, policy: 'store_credit' });
+    assert.deepEqual(rt(s).actions[0]!.reversible, { reversible: true, policy: 'store_credit' });
+  });
+
+  test('every other reversibility shape still round-trips', () => {
+    for (const r of [
+      { reversible: true },
+      { reversible: false },
+      { reversible: true, window: 'P14D' },
+      { reversible: true, window: 'P30D', policy: 'full_refund' },
+      { reversible: true, window: 'P30D', policy: 'full refund minus shipping' },
+      { reversible: false, policy: 'line1\nline2' },
+    ] as const) {
+      assert.deepEqual(rt(rev(r)).actions[0]!.reversible, r);
+    }
+  });
+
+  test('backward compat: pre-existing compact text parses exactly as before', () => {
+    const old = [
+      '@ahtml 0.1', '@url https://x.com/c', '@fetched 2026-01-01T00:00:00.000Z', '@page_type checkout', '',
+      '@policy', '  agents_welcome: yes', '', // no content_signals line
+      '(action) a', '  reversible: P30D full_refund', '',
+      '(action) b', '  reversible: no', '',
+      '(action) c', '  reversible: yes', '',
+      // What the old serializer wrote for a policy-only reversible. Ambiguous, so it keeps its old reading.
+      '(action) d', '  reversible: store_credit', '',
+    ].join('\n');
+    const s = fromCompact(old);
+    assert.equal(s.policy?.content_signals, undefined);
+    assert.deepEqual(s.actions.map((a) => a.reversible), [
+      { reversible: true, window: 'P30D', policy: 'full_refund' },
+      { reversible: false },
+      { reversible: true },
+      { reversible: true, window: 'store_credit' },
+    ]);
+  });
+
+  test('new lines are purely additive: stripping them yields the old output for the same snapshot minus those fields', () => {
+    const s = snapshot('https://x.com/c', 'checkout')
+      .policy({ agents_welcome: true, content_signals: { search: 'allowed', ai_input: 'allowed', ai_train: 'denied' } })
+      .action({ id: 'a', reversible: { reversible: false, policy: 'final_sale' } })
+      .action({ id: 'b', reversible: { reversible: true, policy: 'store_credit' } })
+      .build();
+    const stripped = toCompact(s).split('\n').filter((l) => !/^ {2}(content_signals|reversible_policy):/.test(l)).join('\n');
+    const bare = structuredClone(s);
+    delete bare.policy!.content_signals;
+    for (const a of bare.actions) delete a.reversible!.policy;
+    assert.equal(stripped, toCompact(bare));
+  });
+
+  test('unrelated snapshots serialize byte-for-byte as before (no new lines when the fields are absent)', () => {
+    const s = snapshot('https://x.com/c', 'checkout')
+      .policy({ agents_welcome: true, license: 'MIT' })
+      .action({ id: 'a', reversible: { reversible: true, window: 'P30D', policy: 'full_refund' } })
+      .build();
+    assert.doesNotMatch(toCompact(s), /content_signals|reversible_policy/);
+  });
+});

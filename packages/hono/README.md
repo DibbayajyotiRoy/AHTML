@@ -1,5 +1,7 @@
 # @ahtmljs/hono
 
+**Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=npm&utm_medium=readme&utm_campaign=hono) · [GitHub](https://github.com/DibbayajyotiRoy/AHTML)
+
 AHTML adapter for [Hono](https://hono.dev). Mounts the full AHTML surface on any Hono app — the snapshot endpoint, the well-known manifest, the MCP and OpenAPI emitters, and `llms.txt` — with one function call.
 
 Runs on every runtime Hono targets:

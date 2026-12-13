@@ -119,6 +119,14 @@ def _write_policy(p: dict, L: list[str]) -> None:
         if "ttl" in c and c["ttl"] is not None:
             parts.append(f"ttl={_scalar(c['ttl'])}")
         L.append(f"  caching: {' '.join(parts)}")
+    if _t(p.get("content_signals")):
+        cs = p["content_signals"]
+        parts = [f"{k}={cs[k]}" for k in _CONTENT_SIGNAL_KEYS if _t(cs.get(k))]
+        if parts:
+            L.append(f"  content_signals: {' '.join(parts)}")
+
+
+_CONTENT_SIGNAL_KEYS = ("search", "ai_input", "ai_train")
 
 
 def _write_provenance(p: dict, L: list[str]) -> None:
@@ -132,6 +140,10 @@ def _write_provenance(p: dict, L: list[str]) -> None:
         L.append(f"  signature_alg: {p['signature_alg']}")
     if _t(p.get("fetched_via")):
         L.append(f"  fetched_via: {p['fetched_via']}")
+    if _t(p.get("source")):
+        L.append(f"  source: {p['source']}")
+    if _t(p.get("via")):
+        L.append(f"  via: {p['via']}")
 
 
 def _write_links(l: dict, L: list[str]) -> None:
@@ -379,6 +391,13 @@ def _write_action(a: dict, L: list[str]) -> None:
         rev = a["reversible"]
         if not _t(rev.get("reversible")):
             L.append("  reversible: no")
+            # Own line: appending the policy to "no" would read as a window on older parsers.
+            if _t(rev.get("policy")):
+                L.append(f"  reversible_policy: {_quote_if_needed(rev['policy'])}")
+        elif not _t(rev.get("window")) and _t(rev.get("policy")):
+            # Policy-only: the one-line form "reversible: <policy>" parses back as a window.
+            L.append("  reversible: yes")
+            L.append(f"  reversible_policy: {_quote_if_needed(rev['policy'])}")
         else:
             parts = [x for x in (rev.get("window"), rev.get("policy")) if _t(x)]
             L.append(f"  reversible: {' '.join(parts) or 'yes'}")
@@ -698,6 +717,14 @@ def _parse_policy(s: dict[str, str]) -> dict:
             elif tok.startswith("ttl="):
                 caching["ttl"] = _parse_int(tok[4:])
         p["caching"] = caching
+    if s.get("content_signals"):
+        cs: dict[str, str] = {}
+        for tok in re.split(r"\s+", s["content_signals"]):
+            k, _, v = tok.partition("=")
+            if k in _CONTENT_SIGNAL_KEYS and v in ("allowed", "denied"):
+                cs[k] = v
+        if cs:
+            p["content_signals"] = cs
     return p
 
 
@@ -715,6 +742,10 @@ def _parse_provenance(s: dict[str, str]) -> dict:
         p["signature_alg"] = s["signature_alg"]
     if s.get("fetched_via"):
         p["fetched_via"] = s["fetched_via"]
+    if s.get("source") in ("extracted", "authoritative"):
+        p["source"] = s["source"]
+    if s.get("via") in ("ahtml", "markdown", "llms_txt", "jsonld", "ucp"):
+        p["via"] = s["via"]
     return p
 
 
@@ -1072,6 +1103,9 @@ def _parse_action(action_id: str, body: _Body) -> dict:
             if len(toks) > 1:
                 r["policy"] = " ".join(toks[1:])
             a["reversible"] = r
+        # Own-line policy (reversible: no / policy-only). Absent in text from older serializers.
+        if s.get("reversible_policy"):
+            a["reversible"]["policy"] = s["reversible_policy"]
     if s.get("side_effects"):
         a["side_effects"] = [x.strip() for x in s["side_effects"].split(",") if x.strip()]
     if s.get("confirmation"):

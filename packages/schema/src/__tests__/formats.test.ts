@@ -172,3 +172,21 @@ describe('toCompact() / fromCompact()', () => {
     );
   });
 });
+
+describe('provenance.source / provenance.via (additive)', () => {
+  test('survive compact and JSON round-trips', () => {
+    const s = snapshot('https://x.test/p', 'product_detail')
+      .fetchedAt('2026-05-12T14:32:00Z')
+      .provenance({ source: 'extracted', via: 'ucp' })
+      .build();
+    assert.deepEqual(fromCompact(toCompact(s)).provenance, { source: 'extracted', via: 'ucp' });
+    assert.deepEqual(fromJson(toJson(s)).provenance, { source: 'extracted', via: 'ucp' });
+  });
+
+  test('unknown via / source values are ignored by the compact parser; absent ones add no lines', () => {
+    const compact = toCompact(snapshot('https://x.test/p', 'home').fetchedAt('2026-05-12T14:32:00Z').build());
+    assert.ok(!compact.includes('@provenance'));
+    const forged = compact.replace('@page_type home\n', '@page_type home\n\n@provenance\n  source: bogus\n  via: bogus\n');
+    assert.deepEqual(fromCompact(forged).provenance, {});
+  });
+});

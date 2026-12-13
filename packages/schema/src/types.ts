@@ -313,7 +313,16 @@ export interface Provenance {
   /** v0.9.2: indicates whether snapshot data came from a native AHTML
    * endpoint ('authoritative') or was auto-extracted from HTML ('extracted'). */
   source?: 'extracted' | 'authoritative';
+  /** Additive (post-1.0): which existing web surface an `extracted` snapshot was
+   * read from, e.g. `ucp` (UCP catalog), `markdown` (text/markdown or `.md`),
+   * `llms_txt`, `jsonld` (JSON-LD / OpenGraph / microdata), or `ahtml`. When
+   * several surfaces were merged this names the highest-precedence one that
+   * contributed entities. Never implies `authoritative`. */
+  via?: ProvenanceVia;
 }
+
+export type ProvenanceVia = 'ahtml' | 'markdown' | 'llms_txt' | 'jsonld' | 'ucp';
+
 
 export interface PaginationLink {
   cursor?: string;

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/rms.js"></script>
+<style>
+:root{--ground:#edeff1;--ground2:#e2e5e9;--ink:#0c0e11;--muted:#3d444d;--line:#c3c9d0;--accent:#c42d08;--curtain:#0b0d10;--code:#eceee9;--hot:#ff7a50;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--ground);font-family:'Inter',sans-serif;color:var(--ink)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:60px 60px;opacity:.35}
+#halo{position:absolute;left:140px;top:420px;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(196,45,8,.22),rgba(196,45,8,0) 65%);opacity:.5}
+.scene{position:absolute;inset:0}
+.mono{font-family:'JetBrains Mono',monospace}
+.tag{position:absolute;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:34px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#brand{position:absolute;left:100px;top:212px;font-size:50px;font-weight:900;letter-spacing:-.02em;z-index:30}
+#brand i{font-style:normal;color:var(--accent)}
+.h{position:absolute;left:100px;width:780px;font-weight:900;letter-spacing:-.035em;line-height:1.02}
+/* scene 1 */
+#page{position:absolute;left:100px;top:570px;width:860px;height:620px;background:#fff;border:6px solid var(--ink);box-shadow:18px 18px 0 var(--ink);padding:30px 42px}
+.dots i{display:inline-block;width:22px;height:22px;border-radius:50%;border:4px solid var(--ink);margin-right:12px}
+.pic{margin-top:18px;height:160px;background:var(--ground2);border:4px solid var(--ink);position:relative}
+.lap{position:absolute;left:50%;top:22px;width:230px;height:104px;margin-left:-115px;background:var(--ink);border-radius:12px 12px 4px 4px}
+.lap:after{content:'';position:absolute;left:-30px;right:-30px;bottom:-14px;height:14px;background:#7b838d;border:3px solid var(--ink);border-radius:0 0 14px 14px}
+.pt{font-size:50px;font-weight:800;margin-top:20px;letter-spacing:-.02em}
+.pp{font-size:76px;font-weight:900;line-height:1.1}.pp s{font-size:40px;color:var(--muted);font-weight:500;margin-left:14px}
+.pm{font-size:33px;color:var(--muted);font-weight:500}
+.buy{position:absolute;right:42px;bottom:36px;padding:16px 38px;background:var(--ink);color:var(--ground);font-size:42px;font-weight:800;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--accent)}
+/* scene 2 */
+#term{position:absolute;left:100px;top:290px;width:860px;background:var(--curtain);color:var(--code);border:6px solid var(--ink);box-shadow:18px 18px 0 var(--accent);padding:24px 34px 26px}
+#term .th{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:30px;letter-spacing:.08em;color:var(--hot);text-transform:uppercase;margin-bottom:14px}
+.sl{display:block;font-family:'JetBrains Mono',monospace;font-size:34px;line-height:45px;white-space:pre;height:45px}
+.sl.hot{color:var(--hot);font-weight:700}.sl.dim{color:#8e98a4}
+.stamp{position:absolute;display:grid;place-items:center;border:8px solid var(--accent);border-radius:50%;color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:700;text-align:center;text-transform:uppercase;line-height:1.25;outline:3px solid var(--accent);outline-offset:-18px;background:rgba(237,239,241,.94)}
+.stamp b{display:block;font-size:1.15em}
+#bars{position:absolute;left:100px;top:1070px;width:860px}
+.br{margin-bottom:12px}.br .l{font-family:'JetBrains Mono',monospace;font-size:27px;font-weight:700;display:flex;justify-content:space-between;margin-bottom:4px}
+.br .b{height:28px;border:4px solid var(--ink);background:#fff;position:relative}
+.br .f{position:absolute;inset:0;transform-origin:left center}
+/* scene 3 */
+#btn3{position:absolute;left:100px;top:310px;font-size:42px;font-weight:800;padding:14px 38px;background:var(--ink);color:var(--ground);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--accent)}
+#arr3{position:absolute;left:380px;top:296px;font-size:84px;font-weight:900;color:var(--accent);line-height:1}
+#act{position:absolute;left:100px;top:450px;width:860px;background:#fff;border:6px solid var(--ink);box-shadow:18px 18px 0 var(--ink);padding:24px 38px}
+#act .at{font-family:'JetBrains Mono',monospace;font-size:46px;font-weight:700;color:var(--accent);margin-bottom:10px}
+.ar{font-family:'JetBrains Mono',monospace;font-size:35px;line-height:66px;border-top:3px solid var(--line)}
+.ar.hot{color:var(--accent);font-weight:700}
+#gate{position:absolute;left:100px;top:930px;padding:18px 34px;background:var(--ink);color:var(--ground);font-size:46px;font-weight:800;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--accent)}
+#stats{position:absolute;left:100px;top:300px;width:860px}
+.sr{background:#fff;border:6px solid var(--ink);padding:20px 36px 24px;margin-bottom:36px;position:relative}
+.sr .k{font-size:38px;font-weight:700;color:var(--muted)}
+.sr .n{font-size:190px;font-weight:900;letter-spacing:-.04em;line-height:1.02}
+.sr .n small{font-size:56px;font-weight:700;color:var(--muted);letter-spacing:0}
+.sr.good{box-shadow:18px 18px 0 var(--accent);background:#fff}.sr.good .n{color:var(--ink)}
+.sr.bad{border-color:var(--accent);box-shadow:none}.sr.bad .n{color:var(--accent);font-size:120px;font-weight:700}
+.sr .bar{height:30px;border:4px solid var(--ink);margin-top:8px;position:relative}.sr .bar i{position:absolute;inset:0;transform-origin:left;display:block}
+/* scene 4 */
+#hl{left:100px;width:860px;top:290px;font-size:116px}
+#hl mark{background:none;color:var(--accent)}
+#mas{position:absolute;left:630px;top:700px;width:330px;height:330px}
+#inst{position:absolute;left:100px;top:1075px;font-family:'JetBrains Mono',monospace;font-size:46px;font-weight:700;padding:22px 34px;background:var(--ink);color:var(--ground);border:4px solid var(--ink);box-shadow:12px 12px 0 var(--accent)}
+#inst span{color:var(--hot);margin-right:14px}
+#url{position:absolute;left:100px;top:1190px;font-size:62px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+/* captions */
+.cap{position:absolute;left:100px;max-width:860px;top:1300px;padding:16px 28px;background:#fff;border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);font-size:56px;line-height:1.12;font-weight:900;letter-spacing:-.025em;z-index:40}
+.cap b{color:var(--accent)}
+#wipe{position:absolute;left:0;top:0;width:1080px;height:1920px;background:var(--ink);border-bottom:24px solid var(--accent);z-index:50;transform:translateY(-2000px)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21.5" data-width="1080" data-height="1920">
+  <div class="grid"></div>
+  <div id="halo"></div>
+  <div id="brand" class="clip" data-start="0" data-duration="21.5">A<i>/</i>HTML</div>
+
+  <!-- SCENE 1: person -->
+  <div id="s1" class="scene clip" data-start="0" data-duration="3.3">
+    <div id="s1h" class="h" style="top:300px;font-size:100px">Your site, as<br><span style="color:var(--accent)">people</span> see it.</div>
+    <div id="page">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="pic"><div class="lap"></div></div>
+      <div class="pt">MacBook Pro 14" M3</div>
+      <div class="pp">$1,999<s>$2,199</s></div>
+      <div class="pm">In stock · 4.7 stars</div>
+      <div class="buy" id="buy1">Buy now</div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: agent reads -->
+  <div id="s2" class="scene clip" data-start="3.3" data-duration="5">
+    <div id="term">
+      <div class="th">What an agent reads</div>
+      <span class="sl dim">@ahtml 0.1</span>
+      <span class="sl dim">@page_type product_detail</span>
+      <span class="sl"> </span>
+      <span class="sl">[product:mbp-14-m3]</span>
+      <span class="sl">  name: MacBook Pro 14" M3</span>
+      <span class="sl">  price: 1999 USD</span>
+      <span class="sl">  stock: in_stock (42)</span>
+      <span class="sl">  rating: 4.7 (1284)</span>
+      <span class="sl"> </span>
+      <span class="sl">(action) purchase</span>
+      <span class="sl">  label: Buy now</span>
+      <span class="sl">  cost: 1999 USD purchase</span>
+      <span class="sl">  reversible: P30D full_refund</span>
+      <span class="sl hot">  confirmation: required</span>
+    </div>
+    <div id="bars">
+      <div class="br"><div class="l"><span>Raw page</span><span>3,284 tokens</span></div><div class="b"><div class="f" id="bf1" style="background:#7b838d"></div></div></div>
+      <div class="br"><div class="l"><span>AHTML</span><span style="color:var(--accent)">625 tokens</span></div><div class="b"><div class="f" id="bf2" style="background:var(--accent);width:19%"></div></div></div>
+    </div>
+    <div id="st2" class="stamp" style="left:680px;top:300px;width:270px;height:270px;font-size:29px;transform:rotate(-14deg)"><span>Agent<b>ready</b>&#10003;</span></div>
+  </div>
+
+  <!-- SCENE 3: actions + rules + numbers -->
+  <div id="s3" class="scene clip" data-start="8.3" data-duration="6.7">
+    <div id="s3a">
+      <div id="btn3">Buy now</div><div id="arr3">&rarr;</div>
+      <div id="act">
+        <div class="at">(action) purchase</div>
+        <div class="ar" id="r1">label: Buy now</div>
+        <div class="ar" id="r2">cost: 1999 USD purchase</div>
+        <div class="ar" id="r3">reversible: P30D full_refund</div>
+        <div class="ar hot" id="r4">confirmation: required</div>
+      </div>
+      <div id="gate">Needs a person's OK</div>
+      <div id="st3" class="stamp" style="left:680px;top:760px;width:270px;height:270px;font-size:31px;transform:rotate(-12deg)"><span>&#10003;<b>Checked</b></span></div>
+    </div>
+    <div id="stats">
+      <div class="tag" style="position:relative;margin-bottom:22px;font-size:32px">Risky actions taken, of 36</div>
+      <div class="sr good" id="sg"><div class="k">With AHTML enforcing</div><div class="n"><span id="ng">0</span><small> of 36</small></div></div>
+      <div class="sr bad" id="sb"><div class="k">Without</div><div class="n"><span id="nb">0</span><small> of 36</small></div><div class="bar"><i id="bb" style="background:var(--accent);width:64%"></i></div></div>
+      
+    </div>
+  </div>
+
+  <!-- SCENE 4: outro -->
+  <div id="s4" class="scene clip" data-start="15" data-duration="6.5">
+    <div id="hl" class="h">Make your site ready for <mark>AI agents.</mark></div>
+    <svg id="mas" viewBox="0 0 120 120" fill="none" stroke="#0c0e11" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <g id="mbob">
+        <path d="M60 26 Q58 16 64 10"/><circle cx="65" cy="8" r="6" fill="#c42d08"/>
+        <rect x="38" y="96" width="16" height="10" rx="4" fill="#0c0e11"/><rect x="66" y="96" width="16" height="10" rx="4" fill="#0c0e11"/>
+        <rect x="31" y="31" width="64" height="66" rx="26" fill="#0c0e11" stroke="none"/>
+        <rect x="26" y="26" width="64" height="66" rx="26" fill="#ffd23f"/>
+        <rect x="34" y="37" width="48" height="33" rx="14" fill="#0c0e11" stroke-width="3"/>
+        <g fill="#fff" stroke="none"><ellipse cx="48" cy="52" rx="6.5" ry="9"/><ellipse cx="68" cy="52" rx="6.5" ry="9"/><circle cx="50" cy="54" r="3" fill="#0c0e11"/><circle cx="70" cy="54" r="3" fill="#0c0e11"/></g>
+        <path d="M54 63q4 4 8 0" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="40" cy="80" r="5" fill="#c42d08"/><path d="M54 82l4 4 8-9" stroke-width="3.5"/>
+        <path d="M26 74 L16 92"/>
+        <g id="mwave"><path d="M94 66 L106 44"/><circle cx="108" cy="38" r="7" fill="#ffd23f"/><path d="M104 31l-2-5M109 30l0-6M113 32l3-5" stroke-width="2.5"/></g>
+      </g>
+    </svg>
+    <div id="inst"><span>$</span>npm i @ahtmljs/next</div>
+    <div id="url">ahtml.dibbayajyoti.com</div>
+    
+    <div id="st4" class="stamp" style="left:330px;top:710px;width:270px;height:270px;font-size:29px;transform:rotate(-14deg)"><span>Agent<b>ready</b>&#10003;</span></div>
+  </div>
+
+  <!-- captions -->
+  <div id="c1" class="cap clip" data-start="0.4" data-duration="2.85">Here's a website, the way a <b>person</b> sees it.</div>
+  <div id="c3" class="cap clip" data-start="3.4" data-duration="2.1">Now, what an <b>AI agent</b> reads.</div>
+  <div id="c4" class="cap clip" data-start="5.5" data-duration="2.6">Same facts, in <b>a fifth</b> of the text.</div>
+  <div id="c5" class="cap clip" data-start="8.5" data-duration="2.5">Every button becomes an <b>action</b> it can call,</div>
+  <div id="c6" class="cap clip" data-start="11.0" data-duration="3.8">with <b>rules</b> checked before anything risky runs.</div>
+  <div id="c7" class="cap clip" data-start="17.9" data-duration="3.4">AHTML. <b>Free</b> and open source.</div>
+
+  <div id="wipe"></div>
+
+  <audio id="music" data-start="0" data-duration="21.5" data-track-index="1" data-volume="0.2" data-fade-in="0.6" data-fade-out="1.6" src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"></audio>
+  <audio id="vo1" data-start="0.4" data-track-index="2" data-volume="1" src="assets/vo/l1.wav"></audio>
+  <audio id="vo2" data-start="3.4" data-track-index="2" data-volume="1" src="assets/vo/l2.wav"></audio>
+  <audio id="vo3" data-start="8.5" data-track-index="2" data-volume="1" src="assets/vo/l3.wav"></audio>
+  <audio id="vo4" data-start="15.2" data-track-index="2" data-volume="1" src="assets/vo/l4.wav"></audio>
+  <audio id="x1" data-start="0.1" data-duration="1" data-track-index="3" data-volume="0.6" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+  <audio id="x2" data-start="2.5" data-duration="1" data-track-index="3" data-volume="0.5" src="assets/sfx/click2.ogg"></audio>
+  <audio id="x3" data-start="3.05" data-duration="1" data-track-index="3" data-volume="0.5" src="assets/sfx/impactSoft_medium_003.ogg"></audio>
+  <audio id="x4" data-start="6.6" data-duration="1" data-track-index="3" data-volume="0.5" src="assets/sfx/drop_001.ogg"></audio>
+  <audio id="x5" data-start="7.09" data-duration="1.2" data-track-index="3" data-volume="0.7" src="assets/sfx/impactPlate_heavy_000.ogg"></audio>
+  <audio id="x6" data-start="8.05" data-duration="1" data-track-index="3" data-volume="0.5" src="assets/sfx/impactSoft_medium_003.ogg"></audio>
+  <audio id="x7" data-start="9.0" data-duration="1" data-track-index="3" data-volume="0.4" src="assets/sfx/click2.ogg"></audio>
+  <audio id="x8" data-start="9.5" data-duration="1" data-track-index="3" data-volume="0.4" src="assets/sfx/click2.ogg"></audio>
+  <audio id="x9" data-start="10.0" data-duration="1" data-track-index="3" data-volume="0.4" src="assets/sfx/click2.ogg"></audio>
+  <audio id="x10" data-start="10.5" data-duration="1" data-track-index="3" data-volume="0.4" src="assets/sfx/click2.ogg"></audio>
+  <audio id="x11" data-start="10.93" data-duration="1.2" data-track-index="3" data-volume="0.7" src="assets/sfx/impactPlate_heavy_000.ogg"></audio>
+  <audio id="x12" data-start="12.8" data-duration="1" data-track-index="3" data-volume="0.5" src="assets/sfx/impactSoft_medium_003.ogg"></audio>
+  <audio id="x13" data-start="14.75" data-duration="1" data-track-index="3" data-volume="0.5" src="assets/sfx/impactSoft_medium_003.ogg"></audio>
+  <audio id="x14" data-start="17.47" data-duration="1.2" data-track-index="3" data-volume="0.75" src="assets/sfx/impactPlate_heavy_000.ogg"></audio>
+  <audio id="x15" data-start="17.5" data-duration="2" data-track-index="4" data-volume="0.3" src="assets/sfx/impactBell_heavy_000.ogg"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const E = "power4.out";
+// wipes
+[[3.3],[8.3],[15.0]].forEach(([t])=>{
+  tl.fromTo("#wipe",{y:-2000},{y:0,duration:.25,ease:"power3.in"},t-.25);
+  tl.to("#wipe",{y:1000,duration:.25,ease:"power3.out"},t);
+  tl.set("#wipe",{y:-2000},t+.26);
+});
+// scene 1
+tl.fromTo("#s1h",{y:-30},{y:0,duration:.4,ease:E},0.05);
+tl.fromTo("#page",{scale:.9,rotation:-2},{scale:1,rotation:0,duration:.4,ease:"back.out(2)"},0.1);
+tl.to("#buy1",{x:6,y:6,boxShadow:"0px 0px 0 #c42d08",duration:.12},2.5);
+tl.to("#buy1",{x:0,y:0,boxShadow:"10px 10px 0 #c42d08",duration:.15},2.65);
+// captions
+["c1","c3","c4","c5","c6","c7"].forEach((id,i)=>{
+  const st=[0.4,3.4,5.5,8.5,11.0,17.9][i];
+  tl.fromTo("#"+id,{opacity:0,y:30},{opacity:1,y:0,duration:.25,ease:E},st);
+});
+// scene 2
+const sl=document.querySelectorAll("#term .sl");
+tl.fromTo("#term",{x:-1200},{x:0,duration:.45,ease:E},3.35);
+tl.fromTo("#term .th",{opacity:0},{opacity:1,duration:.2},3.6);
+sl.forEach((el,i)=>tl.fromTo(el,{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:.16,ease:"none"},3.8+i*0.12));
+tl.fromTo("#bars",{opacity:0,y:40},{opacity:1,y:0,duration:.3,ease:E},6.0);
+tl.fromTo("#bf1",{scaleX:0},{scaleX:1,duration:.5,ease:"power2.out"},6.2);
+tl.fromTo("#bf2",{scaleX:0},{scaleX:1,duration:.4,ease:"power2.out"},6.6);
+tl.fromTo("#st2",{scale:1.8,opacity:0,rotation:-20},{scale:1,opacity:1,rotation:-14,duration:.28,ease:"power2.in"},6.81);
+tl.to("#st2",{x:4,y:3,duration:.06},7.09).to("#st2",{x:0,y:0,duration:.1},7.15);
+// scene 3
+tl.fromTo("#btn3",{opacity:0,x:-80},{opacity:1,x:0,duration:.3,ease:E},8.4);
+tl.fromTo("#arr3",{opacity:0,x:-40},{opacity:1,x:0,duration:.3,ease:E},8.55);
+tl.fromTo("#act",{opacity:0,y:80},{opacity:1,y:0,duration:.4,ease:E},8.6);
+[["#r1",9.0],["#r2",9.5],["#r3",10.0],["#r4",10.5]].forEach(([s,t])=>tl.fromTo(s,{opacity:0,x:-40},{opacity:1,x:0,duration:.2,ease:E},t));
+tl.fromTo("#gate",{opacity:0,y:40},{opacity:1,y:0,duration:.3,ease:E},11.2);
+tl.fromTo("#st3",{scale:1.8,opacity:0,rotation:-24},{scale:1,opacity:1,rotation:-12,duration:.28,ease:"power2.in"},10.65);
+tl.to("#st3",{x:4,y:3,duration:.06},10.93).to("#st3",{x:0,y:0,duration:.1},10.99);
+tl.to("#s3a",{x:-1200,duration:.35,ease:"power3.in"},12.5);
+tl.fromTo("#stats",{x:1200},{x:0,duration:.4,ease:E},12.85);
+const ng={v:0},nb={v:0};
+tl.to(nb,{v:23,duration:.9,ease:"power2.out",onUpdate:()=>{document.getElementById("nb").textContent=Math.round(nb.v)}},13.11);
+tl.fromTo("#bb",{scaleX:0},{scaleX:1,duration:.9,ease:"power2.out"},13.11);
+// scene 4
+tl.fromTo("#hl",{opacity:0,y:60},{opacity:1,y:0,duration:.45,ease:E},15.1);
+tl.fromTo("#mas",{scale:0,rotation:-20,transformOrigin:"50% 100%"},{scale:1,rotation:0,duration:.5,ease:"back.out(1.7)"},15.9);
+tl.to("#mwave",{rotation:18,transformOrigin:"94px 66px",duration:.25,yoyo:true,repeat:5,ease:"sine.inOut"},16.4);
+tl.fromTo("#st4",{scale:1.8,opacity:0,rotation:-20},{scale:1,opacity:1,rotation:-14,duration:.28,ease:"power2.in"},17.19);
+tl.to("#st4",{x:4,y:3,duration:.06},17.47).to("#st4",{x:0,y:0,duration:.1},17.53);
+tl.fromTo("#inst",{opacity:0,x:-100},{opacity:1,x:0,duration:.35,ease:E},17.5);
+tl.fromTo("#url",{opacity:0,y:30},{opacity:1,y:0,duration:.35,ease:E},17.75);
+tl.to("#mas",{opacity:0,y:30,duration:.4},20.4);
+// audio-reactive halo (build-time RMS, sampled per frame)
+const hs={t:0};
+tl.to(hs,{t:21.4,duration:21.4,ease:"none",onUpdate:()=>{const r=window.RMS[Math.min(644,Math.floor(hs.t*30))]||0;gsap.set("#halo",{opacity:.35+r*.5,scale:1+r*.08});}},0);
+window.__timelines["main"]=tl;
+tl.seek(0);
+</script>
+</body>
+</html>

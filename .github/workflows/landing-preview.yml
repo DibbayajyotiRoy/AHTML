@@ -39,6 +39,7 @@ jobs:
         run: |
           npm run build -w @ahtmljs/schema
           npm run build -w @ahtmljs/extract
+          npm run build -w @ahtmljs/kv
           npm run build -w @ahtmljs/agent
           npm run build -w @ahtmljs/next
 

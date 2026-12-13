@@ -11,7 +11,6 @@ export const generateStaticParams = () => posts.map((p) => ({ slug: p.slug }));
 export const dynamicParams = false;
 
 // A child openGraph replaces the root one, so the root opengraph-image must be re-listed.
-const OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getPost((await params).slug);
@@ -22,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/blog/${p.slug}` },
     authors: [{ name: CREATOR.name, url: CREATOR.about }],
     openGraph: { ...pageOg(`/blog/${p.slug}`, p.title, clip160(p.summary), 'article'), publishedTime: p.date, modifiedTime: p.date, authors: [CREATOR.about] },
-    twitter: { card: 'summary_large_image', title: p.title, description: clip160(p.summary), images: [OG_IMAGE.url] },
+    twitter: { card: 'summary_large_image', title: p.title, description: clip160(p.summary), images: ['/twitter-image.png'] },
   };
 }
 
@@ -60,7 +59,7 @@ export default async function PostPage({ params }: Props) {
   const url = `${SITE_URL}/blog/${p.slug}`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#post`,
-    headline: p.title, description: p.summary, image: `${SITE_URL}/opengraph-image`, datePublished: p.date, dateModified: p.date,
+    headline: p.title, description: p.summary, image: `${SITE_URL}/opengraph-image.png`, datePublished: p.date, dateModified: p.date,
     keywords: p.tags.join(', '), url, mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     author: { '@type': 'Person', '@id': PERSON_ID, name: CREATOR.name, url: CREATOR.site },
     publisher: { '@id': PERSON_ID }, about: { '@type': 'SoftwareApplication', '@id': SOFTWARE_ID, name: 'AHTML', description: SITE_DESCRIPTION },

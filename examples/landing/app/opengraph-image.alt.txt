@@ -1,0 +1,1 @@
+AHTML: "Make your site ready for AI agents." with a sample of the compact page an agent reads and an AGENT READY stamp. 5.3x less text, 0 of 36 risky actions, free and open source.

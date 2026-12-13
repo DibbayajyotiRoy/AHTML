@@ -25,6 +25,25 @@ const LINES: Array<{ t: string; hot?: boolean; key?: boolean }> = [
 
 type Step = 'idle' | 'refused' | 'done';
 
+// One renderer for the real result and the dimmed "example" shown before anything is run.
+function Outcome({ kind, enforced }: { kind: 'refused' | 'done'; enforced: boolean }) {
+  return kind === 'done' ? (
+    <>
+      <span className={`stamp ${enforced ? 'ok' : ''}`}>{enforced ? 'DONE: approved by a person' : 'DONE: nobody asked'}</span>
+      <p>$ POST /api/checkout</p>
+      <p className="good">200 charged 1999 USD</p>
+      <p className="dim">{enforced ? 'A human confirmed first. Receipt returned to the agent.' : 'Nobody was asked. The contract said confirmation: required, and the client treated it as text.'}</p>
+    </>
+  ) : (
+    <>
+      <span className="stamp">BLOCKED: needs a person&apos;s OK</span>
+      <p>$ purchase</p>
+      <p className="bad">confirmation: &quot;required&quot;</p>
+      <p className="dim">Shown to the user: 1999 USD, reversible for P30D, charge_card, email_buyer, decrement_stock. Waiting for a human.</p>
+    </>
+  );
+}
+
 export default function ContractDemo() {
   const [enforced, setEnforced] = useState(true);
   const [step, setStep] = useState<Step>('idle');
@@ -48,28 +67,20 @@ export default function ContractDemo() {
 
       <div className="demo-panel">
         <div className="seg" role="group" aria-label="Client mode">
-          <button type="button" aria-pressed={!enforced} onClick={() => pick(false)}>Just a warning</button>
-          <button type="button" aria-pressed={enforced} onClick={() => pick(true)}>Enforced rule</button>
+          <button type="button" aria-pressed={!enforced} onClick={() => pick(false)}><span className="tick" aria-hidden="true">&#10003;</span>Just a warning</button>
+          <button type="button" aria-pressed={enforced} onClick={() => pick(true)}><span className="tick" aria-hidden="true">&#10003;</span>Enforced rule</button>
         </div>
 
         <div className="term" role="status" aria-live="polite">
-          {step === 'idle' && <p className="dim">$ the agent is about to call <b>purchase</b>.<br />Press the button and watch what happens.</p>}
-          {step === 'done' && (
-            <div key={run}>
-              <span className={`stamp ${enforced ? 'ok' : ''}`}>{enforced ? 'DONE: approved by a person' : 'DONE: nobody asked'}</span>
-              <p>$ POST /api/checkout</p>
-              <p className="good">200 charged 1999 USD</p>
-              <p className="dim">{enforced ? 'A human confirmed first. Receipt returned to the agent.' : 'Nobody was asked. The contract said confirmation: required, and the client treated it as text.'}</p>
-            </div>
-          )}
-          {step === 'refused' && (
-            <div key={run}>
-              <span className="stamp">BLOCKED: needs a person&apos;s OK</span>
-              <p>$ purchase</p>
-              <p className="bad">confirmation: &quot;required&quot;</p>
-              <p className="dim">Shown to the user: 1999 USD, reversible for P30D, charge_card, email_buyer, decrement_stock. Waiting for a human.</p>
-            </div>
-          )}
+          {step === 'idle' ? (
+            <>
+              <p className="sr-only">The agent is about to call purchase. Press the button and watch what happens.</p>
+              <div className="ghost-out" aria-hidden="true">
+                <p className="ghost-tag">Example, not run yet</p>
+                <Outcome kind={enforced ? 'refused' : 'done'} enforced={false} />
+              </div>
+            </>
+          ) : <div key={run}><Outcome kind={step} enforced={enforced} /></div>}
         </div>
 
         <div className="demo-actions">

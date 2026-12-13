@@ -21,10 +21,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+function Cell({ v, us }: { v: string; us?: boolean }) {
+  if (!v.startsWith('✓')) return <span className={v === 'No' ? 'vs-no' : undefined}>{v}</span>;
+  const rest = v.slice(1).trim();
+  return <><span className={us ? 'vs-tick us' : 'vs-tick'} aria-hidden="true">&#10003;</span><span className="sr-only">Yes</span>{rest && <span className="vs-note"> {rest}</span>}</>;
+}
+
 export default async function VsPage({ params }: Params) {
   const { slug } = await params;
   const c = COMPARISONS[slug];
   if (!c) notFound();
+
+  const ticks = c.rows.filter((r) => r[2].startsWith('✓')).length;
 
   const faqJsonLd = {
     '@context': 'https://schema.org',
@@ -86,24 +94,27 @@ export default async function VsPage({ params }: Params) {
           <div className="container">
             <div className="kicker">Feature-by-feature</div>
             <h2 style={{ marginTop: 12, marginBottom: 32 }}>The honest table.</h2>
-            <table className="bench-table">
+            <p className="vs-verdict"><em>{ticks}</em> of {c.rows.length} rows<span>ticked by AHTML</span></p>
+            <div className="table-scroll">
+            <table className="bench-table vs-table">
               <thead>
                 <tr>
-                  <th></th>
-                  <th>{c.competitor}</th>
-                  <th>AHTML</th>
+                  <th scope="col"><span className="sr-only">Feature</span></th>
+                  <th scope="col">{c.competitor}</th>
+                  <th scope="col" className="vs-us">AHTML</th>
                 </tr>
               </thead>
               <tbody>
                 {c.rows.map(([feature, them, ahtml], i) => (
                   <tr key={i}>
-                    <td>{feature}</td>
-                    <td>{them}</td>
-                    <td>{ahtml}</td>
+                    <th scope="row">{feature}</th>
+                    <td><Cell v={them} /></td>
+                    <td className="vs-us"><Cell v={ahtml} us /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </section>
 

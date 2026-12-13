@@ -1,16 +1,19 @@
 # AHTML
 
-> **AHTML is an open-source (MIT) snapshot format with TypeScript and
-> Python toolkits that lets any website publish an agent-readable,
-> token-efficient view of each page — typed entities plus typed actions with
-> explicit cost, reversibility, auth, and side-effects — and auto-emit MCP,
-> OpenAPI 3.1, JSON-LD, llms.txt, RSL, and Markdown from that single source,
-> while browsers keep the same HTML. Agents can consume any site today, with
-> or without adoption, via its universal extractor.**
->
-> The contract layer of the agent web. One config in, every agent-readable
-> protocol out — plus signed provenance, verified-agent auth, and priced
-> actions.
+> Websites are made for people. AI agents use them now too, and they get
+> lost, waste time, and sometimes do things nobody agreed to. AHTML fixes
+> that. It is free and open source.
+
+- **For agents:** every page says what it is and what is on it, in plain
+  facts. Less to read, nothing to guess, fewer mistakes.
+- **For people:** anything risky, like buying or deleting, can ask a person
+  first. The rule is checked before the action runs, not after.
+- **For your site:** agents understand your pages, so they can find your
+  site, recommend it and use it the right way.
+
+> **Status: finished.** AHTML is complete and works as it is. It needs no
+> maintenance, so don't expect updates. It is MIT licensed: fork it and change
+> anything you like.
 
 **Website:** [ahtml.dibbayajyoti.com](https://ahtml.dibbayajyoti.com/?utm_source=github&utm_medium=readme&utm_campaign=ahtml) · [Blog](https://ahtml.dibbayajyoti.com/blog?utm_source=github&utm_medium=readme&utm_campaign=ahtml)
 
@@ -32,42 +35,12 @@
 [![@ahtmljs/cli](https://img.shields.io/npm/v/@ahtmljs/cli?style=flat-square&label=%40ahtmljs%2Fcli)](https://www.npmjs.com/package/@ahtmljs/cli)
 [![cli downloads](https://img.shields.io/npm/d18m/@ahtmljs/cli?style=flat-square&label=downloads)](https://www.npmjs.com/package/@ahtmljs/cli)
 
-**At a glance — every number below is measured in this repo, not estimated:**
-
-- **Typed actions that declare their risk before an agent acts** — cost,
-  reversibility (and for how long), side effects, whether a human must
-  confirm, and the endpoint to call, as typed fields instead of prose. In the
-  [open benchmark](docs/benchmark.md) (8 pages), AHTML carried a callable
-  endpoint, a must-confirm directive and policy flags (AI-training
-  permission, rate limit) for 7/7, 10/10 and 16/16 facts; the same fixtures
-  expressed at most 1/7, 0/10 and 0/16 of them in raw HTML, Markdown, JSON-LD
-  or llms.txt. These are AHTML's own fields, so read this as what only AHTML
-  standardises, not as a head-to-head win: other formats could say such
-  things in prose but have no typed place for them.
-- **6/6 capability proofs executed live** — MCP tools emitted, detached-JWS
-  snapshot signed + verified, x402 `402` payment flow built, RFC 9421 agent
-  request verified, RSL 1.0 license emitted, Markdown negotiation —
-  [`WHY-AHTML.md`](WHY-AHTML.md)
-- **Sixteen npm packages** under [`@ahtmljs`](https://www.npmjs.com/org/ahtmljs)
-  at **v1.1.0** plus the [`ahtml` Python SDK](python/) — MIT, released with
-  npm provenance, 700+ tests passing across both implementations
-- **Certifiable protocol** — a language-agnostic
-  [conformance corpus](packages/conformance/corpus/1.0/README.md) covering
-  every RFC-2119 MUST in the spec; TypeScript and Python both pass 100%
-  through the same runner
-- **Rehearse before you pay** — the SPEC §4.7 dry-run sandbox: agents
-  simulate priced/irreversible actions (signed `simulated: true` responses,
-  itemized cost, reversal path) before real money moves through x402
-- **Tokens and accuracy, stated plainly** — AHTML compact uses **5.3× fewer
-  tokens than raw HTML**, but readability Markdown (1.4× smaller) and a
-  fact-rich llms.txt (2.7× smaller) are cheaper, and the page's own facts are nearly as
-  available in raw HTML (92 of 93) as in AHTML (93 of 93). AHTML adds
-  structure and protocol, not new page knowledge. The older 20-task LLM
-  benchmark (91% on raw HTML vs 100% on AHTML JSON, 146 runs) used three
-  small synthetic pages; read it as a smoke test, not a general accuracy
-  claim ([`benchmark-results-llm.md`](benchmark-results-llm.md)). Full
-  numbers and caveats: [`docs/benchmark.md`](docs/benchmark.md); reproduce
-  with `npm run benchmark:open` (deterministic, offline, no API key).
+**Does it help? We tested it.** On our own test pages, agents read the
+same facts in about a fifth of the text (5.3× less), and in an IBM
+AssetOpsBench safety test, risky actions went from 23 of 36 down to 0 of 36
+when the rules were enforced, with normal tasks still done. These are our own
+tests, so treat them as early results. Method and caveats:
+[`docs/benchmark.md`](docs/benchmark.md).
 
 **30-second quickstart:**
 
@@ -106,92 +79,6 @@ live MCP endpoint, see [docs/mcp.md](docs/mcp.md)), OpenAPI at
 `/.well-known/ahtml.json`, an llms.txt shim, RSL at `/rsl.txt`, a Markdown
 view over content negotiation, and a token-optimal agent snapshot at
 `/ahtml/<route>` — all from the same source.
-
----
-
-## Who is AHTML for? Two sides, two on-ramps
-
-### I'm a developer building an AI agent — do the sites I read need AHTML installed?
-
-**No.** The consumer side works on **any URL today**, adopted or not:
-
-```bash
-npx @ahtmljs/cli extract https://any-website.com     # typed entities from JSON-LD/OpenGraph/microdata — no adoption needed
-npx @ahtmljs/cli score https://any-website.com       # how agent-readable is this site? 0–100
-npx @ahtmljs/cli mcp https://any-website.com         # turn ANY site into MCP tools for Claude/ChatGPT/Cursor
-```
-
-```ts
-import { AHTMLClient } from '@ahtmljs/agent';
-const page = await new AHTMLClient().fetchPage('https://any-website.com');
-// AHTML snapshot when the site publishes one; otherwise Markdown, llms.txt, JSON-LD/HTML or UCP
-// (see "Works before sites adopt AHTML" below).
-```
-
-```python
-pip install ahtml   # same consumer surface from Python — LangChain loader included
-```
-
-When the site *does* publish AHTML you additionally get: typed actions with
-cost/reversibility/auth contracts, signed snapshots you can verify, 304/diff
-refetches, the dry-run sandbox before money moves, and about 5× fewer tokens
-than the raw HTML.
-
-### I run a website (the supplier side) — what do I get for publishing AHTML?
-
-One command wires it, and every protocol falls out of a single source:
-
-```bash
-npx @ahtmljs/cli init     # detects Next/Astro/SvelteKit/Vite/Hono, wires everything
-npm run dev
-npx @ahtmljs/cli doctor http://localhost:3000   # green = agents can use your site
-```
-
-What you get: your site becomes a live **MCP server** at `/ahtml/mcp-server`
-(Hono and Next.js shells, or `createMcpHandler` on any runtime; Streamable
-HTTP; Claude, ChatGPT, and Cursor connect to it by URL; one tool per typed
-action, priced and irreversible actions gated behind a dry run, see
-[docs/mcp.md](docs/mcp.md)) plus a static tool catalog at `/ahtml/mcp.json`
-for crawlers and directories; an OpenAPI 3.1 surface; JSON-LD;
-llms.txt; a typed snapshot whose actions state their cost, reversibility
-and confirmation rules before an agent acts, and that carries your policy
-(AI-training permission, rate limits) as data; typed, priced,
-policy-gated actions agents can execute safely (x402 payments, RFC 9421
-verified agents); [traffic insights](packages/insights) showing which agents
-actually read you; a [score badge](packages/badge) for your README; and a
-listing in the [AHTML Index](packages/index) so agents can *find* you.
-
----
-
-## What is AHTML?
-
-AHTML is a web standard for AI agents: an **agent-readable web** layer that
-makes your existing site's content legible — and safely actionable — for
-LLM-powered assistants. If you are searching for a **token-efficient HTML
-alternative**, an **llms.txt alternative with typed actions**, **MCP
-integration for an existing website**, or a way to publish **web content
-for LLMs** without running a second server, that is exactly the problem
-AHTML solves.
-
-The web that browsers see and the web that agents see are diverging. Browsers
-render pixels. Agents pay for tokens. A modern product page can ship 300 KB of
-nav, footer, tracking, and ad chrome — and an autonomous shopping agent pays
-for every byte. AHTML lets your site publish a **typed semantic snapshot**
-alongside its HTML: entities with stable IDs, actions with explicit cost /
-reversibility / auth / side-effects, freshness metadata, site-wide policy,
-cryptographic provenance via detached JWS (v0.8), and — as of v0.9.5 —
-**verified-agent authentication** (RFC 9421 signed requests) and **priced
-actions** (x402 machine payments + RSL 1.0 licensing).
-
-The plugin auto-generates **MCP tool manifests**, **OpenAPI 3.1 documents**,
-**JSON-LD fragments**, the **llms.txt** discovery convention, an **RSL 1.0**
-license file, and a **Markdown** view — all from the same source. Browsers see
-the same HTML. AHTML is additive — there is no migration.
-
-And the whole toolchain works on **any URL today**, not just adopters: the
-`@ahtmljs/cli` and `@ahtmljs/agent` extract typed objects from ordinary HTML
-(schema.org + OpenGraph + microdata + data-attrs) when a site hasn't adopted
-AHTML yet.
 
 ---
 
@@ -719,27 +606,11 @@ your own app. There is no SaaS, no per-request pricing, and no lock-in.
 
 ---
 
-## Roadmap
+## Status
 
-The 0.9.x series and the 1.0.0 cut are sequenced and dated in
-[**`PLAN-NEXT-6.md`**](PLAN-NEXT-6.md). Headline:
-
-| Version | Theme | Status |
-|---|---|---|
-| **v0.8.0** | Signing + emitter consolidation — detached JWS via Web Crypto | shipped |
-| **v0.9.0** | Production-ready — OpenTelemetry, `did:web`, `@ahtmljs/hono` + `@ahtmljs/cli`, `ahtml doctor` | shipped |
-| **v0.9.1** | Close the gate — dual ESM + CJS, Node 18, shared conformance suite, perf budgets in CI | shipped |
-| **v0.9.2** | The universal web — `analyze` / `extract` / `score` / `benchmark`, universal client `fetchPage()` | shipped |
-| **v0.9.3** | The agent loop — `ahtml mcp` stdio proxy + `ahtml llms` crawler | shipped |
-| **v0.9.4** | The browser — WebMCP + `Accept: text/markdown` negotiation + `@ahtmljs/kv` | shipped |
-| **v0.9.5** | Verified agents, priced actions — RFC 9421 signing + x402 + RSL 1.0 + Content Signals | shipped |
-| **v1.0.0** | Stability — API freeze + public benchmark + 2026 comparison | shipped |
-| **v1.1.0** | The 10x series ([ROADMAP.md](ROADMAP.md)) — Python SDK, extract plugin API, Astro + SvelteKit adapters, `ahtml init` + score badge, agent-traffic insights, conformance certification, the AHTML Index, and the SPEC §4.7 dry-run sandbox | shipped |
-| **v1.2.0** | The feedback loop — **semantic snapshot diffing** (`semanticDiff` + `ahtml diff --fail-on` + agent `watch()`/`changes()` subscriptions) and the **zero-config A2A/MCP bridge** (`ahtml bridge` + Google A2A agent card, with dry-run gating on priced/irreversible actions) | **current** |
-
-Performance budgets are enforced in CI per release — the benchmark is a
-failing test, not a paragraph. See [`PLAN-NEXT-6.md`](PLAN-NEXT-6.md) for
-numeric limits per version.
+AHTML is finished. It is complete, it works as it is, and it needs no
+maintenance. There is no roadmap. It is MIT licensed, so you can use it, copy
+it or change it however you like.
 
 ---
 

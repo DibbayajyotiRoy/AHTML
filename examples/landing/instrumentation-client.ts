@@ -1,11 +1,11 @@
-import posthog from 'posthog-js';
-
 // Client-only: Next runs this file in the browser, never during `next build` or SSR.
 // The key is a public ingestion key (safe to ship). Events go through the /ingest
 // rewrite in next.config.mjs (EU region) so ad blockers don't drop them.
 // Docs: https://posthog.com/docs/libraries/next-js
 // Only the real domain counts, so local `next start` and preview hosts don't pollute the numbers.
-if (process.env.NODE_ENV === 'production' && location.hostname === 'ahtml.dibbayajyoti.com') {
+// posthog-js is loaded after the window `load` event so it never competes with first paint.
+// Events fired before it is ready are dropped (see lib/analytics.ts).
+const start = () => import('posthog-js').then(({ default: posthog }) => {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY ?? 'phc_qyHT2aRErEuTFcwGZyjju6izT2EfEUWEApqtjigLPAGH', {
     api_host: '/ingest',
     ui_host: 'https://eu.posthog.com',
@@ -19,4 +19,12 @@ if (process.env.NODE_ENV === 'production' && location.hostname === 'ahtml.dibbay
     // Runs before the first $pageview, so every web event carries `site`.
     loaded: (ph) => ph.register({ site: 'ahtml-landing' }),
   });
+  (window as unknown as { __phReady?: boolean }).__phReady = true;
+});
+
+if (process.env.NODE_ENV === 'production' && location.hostname === 'ahtml.dibbayajyoti.com') {
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', () => start(), { once: true });
 }
+
+export {};

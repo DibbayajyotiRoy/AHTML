@@ -63,6 +63,8 @@ export const CREATOR = {
   github: 'https://github.com/DibbayajyotiRoy',
   site: 'https://dibbayajyoti.com',
   about: 'https://dibbayajyoti.com/about',
+  // Add LinkedIn, X or an npm profile URL here and it lands in every page's structured data.
+  sameAs: ['https://github.com/DibbayajyotiRoy', 'https://dibbayajyoti.com', 'https://dibbayajyoti.com/about'],
 };
 export const PERSON_ID = `${SITE_URL}/#creator`;
 export const SOFTWARE_ID = `${SITE_URL}/#software`;
@@ -74,12 +76,12 @@ export const ldJson = (data: unknown) =>
 // Per-page openGraph. A page-level openGraph replaces the root one, so url, siteName and image are repeated here.
 export const pageOg = (path: string, title: string, description: string, type: 'website' | 'article' = 'website') => ({
   title, description, url: path, siteName: 'AHTML', type, locale: 'en_US',
-  images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
+  images: [{ url: '/opengraph-image.png', width: 1200, height: 630 }],
 });
 
 export const HOME_FAQ = [
   { q: 'What is AHTML?', a: 'AHTML is an open-source toolkit that gives AI agents a clean version of every page on your site, actions they can call, and rules they must follow. One setup outputs MCP, OpenAPI, llms.txt and an A2A agent card.' },
-  { q: 'Who made AHTML?', a: 'AHTML is built and maintained by Dibbayajyoti Roy.' },
+  { q: 'Who made AHTML?', a: 'AHTML is built by Dibbayajyoti Roy. It is finished and needs no maintenance.' },
   { q: 'Is AHTML free?', a: 'Yes. AHTML is free and open source under the MIT license.' },
   { q: 'How is AHTML different from llms.txt and MCP?', a: 'llms.txt is a plain list of links for AI models to read, and MCP is a protocol agents use to call tools. AHTML sits underneath both. You describe your pages and actions once, and it generates llms.txt, an MCP server, OpenAPI and an A2A agent card from that one description, with rules attached.' },
   { q: 'How do I make my website readable by ChatGPT and other AI agents?', a: 'Give agents a compact, typed version of each page instead of raw HTML, and publish a llms.txt file and a sitemap. Allow AI crawlers in robots.txt. With AHTML you install one package for your framework, and it serves all of these from a single setup. You can score your site for free on this page.' },

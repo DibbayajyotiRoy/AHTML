@@ -1,5 +1,8 @@
+import type { CSSProperties } from 'react';
+
 // What a person sees vs what an agent reads. The agent side is REAL output, excerpted from
-// GET /ahtml/demo/products/mbp-14-m3 (lines kept verbatim, gaps marked "..."). Static on purpose.
+// GET /ahtml/demo/products/mbp-14-m3 (lines kept verbatim, gaps marked "...").
+// All text is in the DOM from the first paint; CSS reveals it line by line (clip-path), so no layout shift.
 const EXCERPT: Array<{ t: string; hot?: boolean }> = [
   { t: '@ahtml 0.1' },
   { t: '@page_type product_detail' },
@@ -34,7 +37,7 @@ export default function AgentSplit() {
       <div className="split-card split-agent">
         <p className="split-tag">What an agent reads</p>
         <pre tabIndex={0} aria-label="Compact AHTML output for the product page"><code>{EXCERPT.map((l, i) => (
-          <span key={i} className={l.hot ? 'sl hot' : 'sl'}>{l.t}{'\n'}</span>
+          <span key={i} className={l.hot ? 'sl hot' : 'sl'} style={{ '--i': i } as CSSProperties}>{l.t || ' '}{i === EXCERPT.length - 1 && <span className="caret" aria-hidden="true" />}</span>
         ))}</code></pre>
         <p className="split-count"><b>3,284 &rarr; 625 tokens</b> on our test pages</p>
       </div>

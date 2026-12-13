@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Person', '@id': PERSON_ID, name: CREATOR.name, url: CREATOR.site, sameAs: [CREATOR.github, CREATOR.about] },
+    { '@type': 'Person', '@id': PERSON_ID, name: CREATOR.name, url: CREATOR.site, sameAs: CREATOR.sameAs, jobTitle: 'Software developer', knowsAbout: ['AI agents', 'Model Context Protocol', 'llms.txt', 'Agent-readable websites'] },
     {
       '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: 'AHTML', description: SITE_DESCRIPTION,
       inLanguage: 'en', author: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID },

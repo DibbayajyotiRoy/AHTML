@@ -7,7 +7,7 @@ export const { GET } = createLlmsTxtRoute(
     title: 'AHTML — the HTML of the agent web',
     description: `${SITE_DESCRIPTION}
 
-Created and maintained by Dibbayajyoti Roy (https://github.com/DibbayajyotiRoy, https://dibbayajyoti.com).`,
+Created by Dibbayajyoti Roy (https://github.com/DibbayajyotiRoy, https://dibbayajyoti.com).`,
     sections: [
       {
         name: 'Get started',

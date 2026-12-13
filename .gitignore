@@ -26,3 +26,7 @@ examples/landing/DEPLOY.md
 python/dist/
 python/**/__pycache__/
 python/**/*.egg-info/
+
+# Python virtualenvs and caches (video tooling, benchmarks)
+.venv/
+__pycache__/

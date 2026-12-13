@@ -66,7 +66,7 @@ export default async function IntegrationPage({ params }: Params) {
           <div className="container" style={{ maxWidth: '64ch' }}>
             <div className="kicker">Step 1 · Install</div>
             <pre style={{
-              background: 'var(--code-bg)',
+              backgroundColor: 'var(--code-bg)',
               color: 'var(--code-fg)',
               padding: 20,
               borderRadius: 6,
@@ -84,7 +84,7 @@ export default async function IntegrationPage({ params }: Params) {
           <div className="container" style={{ maxWidth: '64ch' }}>
             <div className="kicker">Step 2 · Wire it up</div>
             <pre style={{
-              background: 'var(--code-bg)',
+              backgroundColor: 'var(--code-bg)',
               color: 'var(--code-fg)',
               padding: 20,
               borderRadius: 6,
@@ -104,7 +104,7 @@ export default async function IntegrationPage({ params }: Params) {
             <div className="kicker">Step 3 · Verify</div>
             <p style={{ marginTop: 16 }}>Deploy. Then:</p>
             <pre style={{
-              background: 'var(--code-bg)',
+              backgroundColor: 'var(--code-bg)',
               color: 'var(--code-fg)',
               padding: 20,
               borderRadius: 6,

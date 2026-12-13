@@ -126,7 +126,7 @@ export default function ScoreForm() {
             <p style={{ marginTop: 12 }}>
               Install <code>@ahtmljs/next</code> and most of these checks pass automatically:
             </p>
-            <pre style={{ background: 'var(--code-bg)', color: 'var(--code-fg)', padding: 16, borderRadius: 6, fontFamily: 'var(--font-mono)', fontSize: 14, marginTop: 12 }}>
+            <pre style={{ backgroundColor: 'var(--code-bg)', color: 'var(--code-fg)', padding: 16, borderRadius: 6, fontFamily: 'var(--font-mono)', fontSize: 14, marginTop: 12 }}>
               <code>npm install @ahtmljs/next @ahtmljs/schema</code>
             </pre>
             <div style={{ marginTop: 16, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
